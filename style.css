@@ -113,6 +113,7 @@ h1 { margin: 0; color: var(--text); font-size: clamp(58px, 8vw, 82px); line-heig
 .status-trial { color: #9a3412; background: #ffedd5; }
 .tool-card h3 { margin: 0 0 9px; color: var(--ink); font-size: 21px; font-weight: 600; letter-spacing: -.4px; }
 .product-lead { margin: 0 0 8px; color: #334155; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.product-price { margin: -2px 0 12px; color: #c2410c; font: 11px/1.6 var(--font-mono); font-weight: 600; }
 .product-detail { margin: 0 0 12px; color: var(--body-muted); font: 11px/1.75 var(--font-mono); }
 .feature-list { display: grid; gap: 6px; margin: 0 0 16px; padding-left: 17px; color: var(--body-muted); font: 10px/1.6 var(--font-mono); }
 .feature-list li::marker { color: var(--accent); }
