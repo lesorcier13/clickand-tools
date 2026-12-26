@@ -14,7 +14,7 @@
       searchLead: "Find information across your Autodesk files and blocks.",
       searchDetail: "A free entry point for users who need to locate drawing content faster.",
       proLead: "Search and extract information from multiple DWG files.",
-      proDetail: "Scan folders and subfolders without opening the AutoCAD interface. Export structured results to Excel. Model Space workflow.",
+      proDetail: "Scan folders and subfolders without opening the AutoCAD interface. Search across Model Space and layouts. Export structured results to Excel.",
       proFeature1: "Batch search across DWG files",
       proFeature2: "TEXT, MTEXT and block attributes",
       proFeature3: "Excel reports and configurable parallel processing",
