@@ -101,9 +101,10 @@
     count.textContent=topicList.length+" SUJET"+(topicList.length>1?"S":"");
   }
   function updateStats() {
-    document.getElementById("statTopicsCount").textContent=String(topicList.length);
-    document.getElementById("statPendingCount").textContent=String(topicList.filter(t=>t.status==="published" && Number(t.replyCount)===0).length);
-    document.getElementById("statRepliesCount").textContent=String(topicList.reduce((sum,t)=>sum+Number(t.replyCount||0),0));
+    const publicTopics=topicList.filter(topic=>topic.status==="published");
+    document.getElementById("statTopicsCount").textContent=String(publicTopics.length);
+    document.getElementById("statPendingCount").textContent=String(publicTopics.filter(topic=>Number(topic.replyCount)===0).length);
+    document.getElementById("statRepliesCount").textContent=String(publicTopics.reduce((sum,topic)=>sum+Number(topic.replyCount||0),0));
   }
   async function loadTopics(keepSelection) {
     const data=await apiFetch("/admin/topics?status=all");
@@ -249,6 +250,14 @@
       await loadTopics(false);
       showStatus("Session ouverte. Les adresses e-mail restent privées.",false);
     }catch(error){
+      if(sessionToken){
+        await endSession(true);
+      }else{
+        workspace.hidden=true;
+        loginPanel.hidden=false;
+        logoutButton.hidden=true;
+        sessionBadge.textContent="CONNEXION REQUISE";
+      }
       sessionToken=null;
       showLoginNotice(error.message==="invalid_credentials"?"Mot de passe incorrect.":labels.loginFailed,true);
     }finally{
