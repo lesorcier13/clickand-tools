@@ -58,6 +58,8 @@
 - [ ] Remplacer ou renforcer PBKDF2-HMAC-SHA256 à 100 000 itérations, inférieur au niveau recommandé par OWASP ; choisir une solution compatible Workers et la tester avant migration du hash.
 - [ ] Retirer les diagnostics temporaires de vérification du mot de passe une fois l'audit terminé.
 - [ ] Déplacer ADMIN_NOTIFICATION_EMAIL d'une variable non chiffrée vers un secret Worker ; retirer l'adresse privée des fichiers suivis par Git.
+- [ ] Prévoir une rotation versionnée de EMAIL_ENCRYPTION_KEY : la colonne encryption_key_version existe, mais le code actuel ne gère qu'une seule clé et ne sait pas réencrypter les anciens e-mails.
+- [ ] Vérifier la juridiction réelle de la D1 de production. La juridiction EU de la base Preview ne prouve pas celle de production ; une juridiction D1 ne peut pas être changée après création.
 - [ ] Ajouter des tests automatisés de régression et d'intégration.
 - [ ] Définir une procédure sûre de rotation des secrets et du mot de passe administrateur.
 - [ ] Prévoir un mécanisme de surveillance des files d'e-mails en échec.
@@ -81,6 +83,11 @@
 - [ ] Authentifier un domaine d'expédition Brevo (SPF/DKIM/DMARC). L'expéditeur Gmail actuel a des avertissements DKIM/DMARC.
 - [ ] Vérifier le contenu final des versions FR et EN de la politique de confidentialité.
 - [ ] Faire relire les mentions d'information et le dispositif de collecte avant ouverture publique.
+
+## Nettoyage de la prévisualisation
+
+- [ ] Supprimer le sujet de test « Test notifications e-mail » après la fin des vérifications afin de supprimer aussi l'adresse e-mail chiffrée et les réponses associées.
+- [ ] Révoquer la clé SMTP Preview créée par erreur si elle n'est utilisée par aucun autre service ; conserver la clé API Preview utilisée par le Worker jusqu'à la fin des tests et ne pas toucher à la clé API de production.
 
 ## Préparation de la mise en production — après accord explicite seulement
 
