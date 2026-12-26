@@ -234,10 +234,11 @@ async function createPublicTopic(request, env) {
   const question = cleanText(body.question, 12000);
   const email = cleanText(body.email, 254).toLowerCase();
   const emailConsent = body.emailNotificationConsent === true;
+  const publicConsent = body.publicConsent === true;
   const token = cleanText(body.turnstileToken, 2048);
   const categories = ["installation", "usage", "compatibility", "license", "other"];
   if (!toolName || !categories.includes(category) || title.length < 5
-      || question.length < 10 || (email && !validEmail(email))
+      || question.length < 10 || !publicConsent || (email && !validEmail(email))
       || (email && !emailConsent) || (!email && emailConsent)) {
     return respond(request, env, { error: "validation_failed" }, 400);
   }
