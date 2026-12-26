@@ -36,6 +36,8 @@
 - [x] Correction des noms de colonnes e-mail utilisés par le traitement des notifications visiteur.
 - [x] Mise à jour immédiate du compteur admin après suppression, même lorsque la liste devient vide.
 - [x] Désactivation du bouton d'envoi après expiration ou erreur du jeton Turnstile.
+- [x] Réinitialisation du widget Turnstile après refus anti-robot ou limitation de fréquence.
+- [x] Accord de publication publique explicitement contrôlé par le Worker, et pas uniquement par le navigateur.
 - [x] Commentaire du format PBKDF2 aligné sur 100 000 itérations.
 
 ## Tests techniques et sécurité encore à réaliser
@@ -47,8 +49,9 @@
 - [x] Vérifier le refus d'une session administrateur expirée et la limitation à six tentatives de connexion par fenêtre de quinze minutes.
 - [x] Tester le refus Turnstile absent, hostname non autorisé et honeypot rempli.
 - [x] Tester les échecs Brevo : remise en file après erreur temporaire et statut failed après la cinquième tentative.
-- [x] Dernière CI GitHub : Node 22, 27 tests automatisés, 27 réussis, 0 échec (commit f720fcf).
+- [x] Dernière CI GitHub : Node 22, 27 tests automatisés, 27 réussis, 0 échec (la dernière exécution après le correctif Turnstile est verte).
 - [x] Test SQLite de migration D1 et de suppression en cascade (topics → private_contacts, replies, notification_jobs).
+- [x] Plan de transfert sélectif sans merge global ajouté dans forum/PRODUCTION-TRANSFER-PLAN.md.
 - [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
 - [ ] Tester l'expiration réelle d'une session après huit heures dans un navigateur.
 - [x] Garde-fou CI contre innerHTML, outerHTML, insertAdjacentHTML, document.write, eval et new Function dans les clients du forum.
@@ -59,6 +62,7 @@
 - [ ] Vérifier les suppressions en cascade dans la D1 distante Preview (le schéma SQLite local/CI confirme les règles, mais le contrôle direct de la D1 Cloudflare distante reste à faire).
 - [x] Ajouter les en-têtes X-Frame-Options, nosniff, Referrer-Policy et Permissions-Policy pour les pages forum Preview.
 - [x] Ajouter une CSP report-only limitée au forum Preview pour observer Turnstile, Cloudflare Worker et Google Fonts sans bloquer la page.
+- [x] CI statique vérifiant l'absence de sinks HTML dangereux dans les clients du forum.
 - [x] Ajouter des tests statiques empêchant l'usage des principaux sinks HTML dangereux dans les clients du forum.
 - [ ] Vérifier les en-têtes réellement servis par Cloudflare Pages et corriger les violations CSP observées dans le navigateur.
 - [ ] Test d'affichage mobile réel (petits écrans) sur page publique et administration.
