@@ -1,0 +1,21 @@
+name = "clickteam-forum-api-preview"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+
+[vars]
+CORS_ORIGIN = "https://clickteam-preview.pages.dev"
+PUBLIC_SITE_URL = "https://clickteam-preview.pages.dev/"
+FROM_NAME = "Click&Team Preview"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clickteam-forum-preview"
+database_id = "6005c4a6-b16f-45de-a864-4aa1eba817eb"
+migrations_dir = "migrations"
+
+# Keep persisted Worker invocation logs disabled.
+[observability]
+enabled = false
+
+# No Cron Trigger in preview: no scheduled notification processing.
+# Do not add BREVO_API_KEY or ADMIN_NOTIFICATION_EMAIL to this Worker.
