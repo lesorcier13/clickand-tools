@@ -467,15 +467,27 @@ async function deleteTopic(request, env, publicId) {
 
 async function processPendingNotifications(env) {
   if (!env.DB || !env.BREVO_API_KEY || !env.FROM_EMAIL) return;
+  const now = Math.floor(Date.now() / 1000);
+  const staleBefore = now - 15 * 60;
   const result = await env.DB.prepare(
     "SELECT j.id, j.topic_id, j.event_type, j.attempts, t.public_id AS publicId, " +
     "t.tool_name AS toolName, t.category, t.title, t.question_text AS question, r.message_text AS replyMessage " +
     "FROM notification_jobs j JOIN topics t ON t.id = j.topic_id " +
     "LEFT JOIN replies r ON r.id = j.reply_id " +
-    "WHERE j.status = 'pending' AND j.attempts < 5 ORDER BY j.created_at ASC LIMIT ?"
-  ).bind(MAX_PENDING_EMAILS).all();
+    "WHERE (j.status = 'pending' OR (j.status = 'processing' AND COALESCE(j.processing_at, 0) < ?)) " +
+    "AND j.attempts < 5 ORDER BY j.created_at ASC LIMIT ?"
+  ).bind(staleBefore, MAX_PENDING_EMAILS).all();
 
   for (const job of result.results || []) {
+    // Atomically claim this job so two scheduled runs cannot send it at the same time.
+    const claimed = await env.DB.prepare(
+      "UPDATE notification_jobs SET status = 'processing', attempts = attempts + 1, processing_at = ? " +
+      "WHERE id = ? AND attempts < 5 AND " +
+      "(status = 'pending' OR (status = 'processing' AND COALESCE(processing_at, 0) < ?))"
+    ).bind(now, job.id, staleBefore).run();
+    if (!claimed.meta || claimed.meta.changes !== 1) continue;
+
+    const attemptNumber = Number(job.attempts || 0) + 1;
     try {
       const link = publicTopicUrl(job.publicId, env);
       let recipient;
@@ -528,18 +540,17 @@ async function processPendingNotifications(env) {
       const data = await response.json();
       await markNotificationSent(env, job.id, data.messageId || null);
     } catch (error) {
-      const attempts = Number(job.attempts || 0) + 1;
       const code = error instanceof Error && /^BREVO_HTTP_[0-9]{3}$/.test(error.message)
         ? error.message : "delivery_failed";
       await env.DB.prepare(
-        "UPDATE notification_jobs SET attempts = ?, status = ?, last_error_code = ? WHERE id = ?"
-      ).bind(attempts, attempts >= 5 ? "failed" : "pending", code, job.id).run();
+        "UPDATE notification_jobs SET attempts = ?, status = ?, processing_at = NULL, last_error_code = ? WHERE id = ?"
+      ).bind(attemptNumber, attemptNumber >= 5 ? "failed" : "pending", code, job.id).run();
     }
   }
 }
 async function markNotificationSent(env, jobId, messageId) {
   await env.DB.prepare(
-    "UPDATE notification_jobs SET status = 'sent', attempts = attempts + 1, " +
+    "UPDATE notification_jobs SET status = 'sent', processing_at = NULL, " +
     "provider_message_id = ?, sent_at = ?, last_error_code = NULL WHERE id = ?"
   ).bind(messageId, Math.floor(Date.now() / 1000), jobId).run();
 }
@@ -551,9 +562,18 @@ function escapeHtml(value) {
 async function cleanExpiredRecords(env) {
   if (!env.DB) return;
   const now = Math.floor(Date.now() / 1000);
+  const staleBefore = now - 15 * 60;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM admin_sessions WHERE expires_at <= ?").bind(now),
     env.DB.prepare("DELETE FROM rate_limits WHERE expires_at <= ?").bind(now),
+    env.DB.prepare(
+      "UPDATE notification_jobs SET status = 'pending', processing_at = NULL, last_error_code = 'processing_recovered' " +
+      "WHERE status = 'processing' AND processing_at < ? AND attempts < 5"
+    ).bind(staleBefore),
+    env.DB.prepare(
+      "UPDATE notification_jobs SET status = 'failed', processing_at = NULL, last_error_code = 'processing_interrupted' " +
+      "WHERE status = 'processing' AND processing_at < ? AND attempts >= 5"
+    ).bind(staleBefore),
     env.DB.prepare("DELETE FROM notification_jobs WHERE status IN ('sent','failed') AND created_at < ?")
       .bind(now - 90 * 86400)
   ]);
