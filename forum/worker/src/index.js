@@ -1,3 +1,5 @@
+import { encryptEmail, decryptEmail } from "./email-crypto.js";
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -214,36 +216,7 @@ async function verifyTurnstile(token, request, env, action) {
   }
 }
 
-function hexToBytes(hex) {
-  if (typeof hex !== "string" || !/^[0-9a-f]{64}$/i.test(hex)) return null;
-  const bytes = new Uint8Array(32);
-  for (let i = 0; i < 32; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  return bytes;
-}
-async function emailKey(env) {
-  const raw = hexToBytes(env.EMAIL_ENCRYPTION_KEY);
-  if (!raw) throw new Error("EMAIL_ENCRYPTION_KEY_INVALID");
-  return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-}
-async function encryptEmail(email, publicId, env) {
-  const key = await emailKey(env);
-  const iv = new Uint8Array(12);
-  crypto.getRandomValues(iv);
-  const cipher = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(publicId) },
-    key, new TextEncoder().encode(email)
-  );
-  return { ciphertext: base64Url(new Uint8Array(cipher)), iv: base64Url(iv) };
-}
-async function decryptEmail(row, publicId, env) {
-  const key = await emailKey(env);
-  const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: fromBase64Url(row.email_iv),
-      additionalData: new TextEncoder().encode(publicId) },
-    key, fromBase64Url(row.email_ciphertext)
-  );
-  return new TextDecoder().decode(plain);
-}
+
 
 async function createPublicTopic(request, env) {
   if (!await rateAllowed(request, env, "new-topic", 4, PUBLIC_WINDOW_SECONDS)) {
@@ -281,8 +254,8 @@ async function createPublicTopic(request, env) {
     const encrypted = await encryptEmail(email, publicId, env);
     batch.push(env.DB.prepare(
       "INSERT INTO private_contacts (topic_id, email_ciphertext, email_iv, encryption_key_version, notification_consent, created_at) " +
-      "SELECT id, ?, ?, 1, 1, ? FROM topics WHERE public_id = ?"
-    ).bind(encrypted.ciphertext, encrypted.iv, now, publicId));
+      "SELECT id, ?, ?, ?, 1, ? FROM topics WHERE public_id = ?"
+    ).bind(encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, now, publicId));
   }
   batch.push(env.DB.prepare(
     "INSERT INTO notification_jobs (topic_id, event_type, status, created_at) " +
@@ -525,7 +498,7 @@ async function processPendingNotifications(env) {
           '</p><p><a href="' + escapeHtml(link) + '">Voir la discussion</a></p>';
       } else {
         const contact = await env.DB.prepare(
-          "SELECT email_ciphertext, email_iv FROM private_contacts " +
+          "SELECT email_ciphertext, email_iv, encryption_key_version FROM private_contacts " +
           "WHERE topic_id = ? AND notification_consent = 1"
         ).bind(job.topic_id).first();
         if (!contact) {
