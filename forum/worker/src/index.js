@@ -1,4 +1,4 @@
-import { encryptEmail, decryptEmail } from "./email-crypto.js";
+import { encryptEmail, decryptEmail, activeEmailKeyVersion } from "./email-crypto.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -10,6 +10,7 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const PUBLIC_WINDOW_SECONDS = 10 * 60;
 const LOGIN_WINDOW_SECONDS = 15 * 60;
 const MAX_PENDING_EMAILS = 10;
+const MAX_EMAIL_KEY_ROTATIONS_PER_RUN = 10;
 
 export default {
   async fetch(request, env, ctx) {
@@ -24,6 +25,7 @@ export default {
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(processPendingNotifications(env));
     ctx.waitUntil(cleanExpiredRecords(env));
+    ctx.waitUntil(rotateOldEmailKeys(env));
   }
 };
 
@@ -550,6 +552,50 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
+async function rotateOldEmailKeys(env) {
+  if (!env.DB) return;
+  const activeVersion = activeEmailKeyVersion(env);
+  if (activeVersion <= 1) return;
+
+  const pending = await env.DB.prepare(
+    "SELECT p.topic_id AS topicId, p.email_ciphertext AS emailCiphertext, " +
+    "p.email_iv AS emailIv, p.encryption_key_version AS keyVersion, " +
+    "t.public_id AS publicId FROM private_contacts p " +
+    "INNER JOIN topics t ON t.id = p.topic_id " +
+    "WHERE p.encryption_key_version < ? " +
+    "ORDER BY p.created_at ASC LIMIT ?"
+  ).bind(activeVersion, MAX_EMAIL_KEY_ROTATIONS_PER_RUN).all();
+
+  for (const row of pending.results || []) {
+    try {
+      const currentVersion = Number(row.keyVersion);
+      const email = await decryptEmail({
+        email_ciphertext: row.emailCiphertext,
+        email_iv: row.emailIv,
+        encryption_key_version: currentVersion
+      }, row.publicId, env);
+      const encrypted = await encryptEmail(email, row.publicId, env);
+      if (encrypted.keyVersion !== activeVersion) {
+        throw new Error("EMAIL_ENCRYPTION_KEY_VERSION_MISMATCH");
+      }
+      await env.DB.prepare(
+        "UPDATE private_contacts SET email_ciphertext = ?, email_iv = ?, " +
+        "encryption_key_version = ? WHERE topic_id = ? AND encryption_key_version = ?"
+      ).bind(
+        encrypted.ciphertext, encrypted.iv, encrypted.keyVersion,
+        row.topicId, currentVersion
+      ).run();
+    } catch (error) {
+      // Never log addresses, ciphertext, keys, or raw exception messages.
+      console.error(
+        "forum_email_key_rotation_failure",
+        Number(row.keyVersion),
+        error instanceof Error ? error.name : "UnknownError"
+      );
+    }
+  }
+}
+
 async function cleanExpiredRecords(env) {
   if (!env.DB) return;
   const now = Math.floor(Date.now() / 1000);
