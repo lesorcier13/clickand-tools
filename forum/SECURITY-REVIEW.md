@@ -13,6 +13,7 @@ Le socle technique est cohérent pour une prévisualisation contrôlée :
 - séparation des données publiques et privées ;
 - file de notification avec tentatives limitées ;
 - affichage des textes visiteurs comme texte brut ;
+- bandeau public permanent indiquant l'environnement de prévisualisation, avec traductions FR/EN ;
 - journaux persistants Worker désactivés dans la configuration Preview.
 
 La CI GitHub a validé 27 tests automatisés, tous réussis, et un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
