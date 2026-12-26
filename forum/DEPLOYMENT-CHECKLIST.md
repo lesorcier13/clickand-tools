@@ -91,7 +91,7 @@
 
 ## Préparation de la mise en production — après accord explicite seulement
 
-- [ ] Revue fichier par fichier des différences entre main et la branche Preview ; ne pas fusionner les 109 commits de la branche en bloc.
+- [ ] Revue fichier par fichier des différences entre main et la branche Preview ; ne pas fusionner toute la branche en bloc.
 - [ ] Déterminer le périmètre exact des fichiers du site principal à transférer, séparément des fichiers du forum.
 - [ ] Créer une configuration de production distincte, sans reprendre les secrets Preview.
 - [ ] Vérifier la sauvegarde et le plan de retour arrière de la D1 de production.
