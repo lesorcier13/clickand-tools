@@ -92,8 +92,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .consent-line{display:flex;align-items:flex-start;gap:9px;color:#c5d0df;font:10px/1.6 var(--mono)}
 .consent-line input{flex:0 0 auto;width:15px;height:15px;margin-top:2px;accent-color:var(--orange)}
 .anti-spam-placeholder{padding:10px;border:1px dashed #465a74;border-radius:7px;color:#a8b7c9;background:#101d31;font:9px/1.55 var(--mono)}
-.form-submit{width:100%;min-height:47px;border:0;border-radius:7px;padding:12px 15px;background:var(--orange);color:#111827;font:11px var(--mono);font-weight:700;letter-spacing:.3px;cursor:pointer}
-.form-submit:hover{background:#fb923c}
+.form-submit{width:100%;min-height:47px;border:0;border-radius:7px;padding:12px 15px;background:var(--orange);color:#111827;font:11px var(--mono);font-weight:700;letter-spacing:.3px;cursor:pointer;transition:opacity .15s ease,filter .15s ease}
+.form-submit:disabled{background:#64748b;color:#e2e8f0;opacity:.62;cursor:not-allowed;filter:saturate(.35)}
+.form-submit:disabled:hover{background:#64748b}
+.form-submit:enabled:hover{background:#fb923c}
 .form-notice{margin:0;padding:11px;border:1px solid #f5c27b;border-radius:7px;background:#442b18;color:#ffdfb8;font:10px/1.6 var(--mono)}
 .privacy-reminder{margin:0;color:#94a3b8;font:9px/1.6 var(--mono)}
 .public-footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:25px;padding-top:16px;border-top:1px solid #d8e1eb;color:#718096;font:10px/1.6 var(--mono)}
