@@ -271,9 +271,9 @@ async function createPublicTopic(request, env) {
   const publicId = randomToken(18);
   const now = Math.floor(Date.now() / 1000);
   const batch = [env.DB.prepare(
-    "INSERT INTO topics (public_id, tool_name, title, question_text, status, created_at, updated_at) " +
-    "VALUES (?, ?, ?, ?, 'published', ?, ?)"
-  ).bind(publicId, toolName, title, question, now, now)];
+    "INSERT INTO topics (public_id, tool_name, category, title, question_text, status, created_at, updated_at) " +
+    "VALUES (?, ?, ?, ?, ?, 'published', ?, ?)"
+  ).bind(publicId, toolName, category, title, question, now, now)];
 
   if (email) {
     const encrypted = await encryptEmail(email, publicId, env);
@@ -303,7 +303,7 @@ function publicTopicUrl(publicId, env) {
 async function listPublicTopics(request, env, url) {
   const page = Math.max(1, Math.min(1000, parseInt(url.searchParams.get("page") || "1", 10) || 1));
   const result = await env.DB.prepare(
-    "SELECT t.public_id AS publicId, t.tool_name AS toolName, t.title, " +
+    "SELECT t.public_id AS publicId, t.tool_name AS toolName, t.category, t.title, " +
     "t.created_at AS createdAt, t.updated_at AS updatedAt, " +
     "(SELECT COUNT(*) FROM replies r WHERE r.topic_id = t.id) AS replyCount " +
     "FROM topics t WHERE t.status = 'published' ORDER BY t.created_at DESC LIMIT 30 OFFSET ?"
@@ -312,7 +312,7 @@ async function listPublicTopics(request, env, url) {
 }
 async function getPublicTopic(request, env, publicId) {
   const topic = await env.DB.prepare(
-    "SELECT id, public_id AS publicId, tool_name AS toolName, title, question_text AS question, created_at AS createdAt " +
+    "SELECT id, public_id AS publicId, tool_name AS toolName, category, title, question_text AS question, created_at AS createdAt " +
     "FROM topics WHERE public_id = ? AND status = 'published'"
   ).bind(publicId).first();
   if (!topic) return respond(request, env, { error: "not_found" }, 404);
@@ -320,7 +320,7 @@ async function getPublicTopic(request, env, publicId) {
     "SELECT message_text AS message, created_at AS createdAt FROM replies WHERE topic_id = ? ORDER BY created_at ASC"
   ).bind(topic.id).all();
   return respond(request, env, {
-    topic: { publicId: topic.publicId, toolName: topic.toolName, title: topic.title,
+    topic: { publicId: topic.publicId, toolName: topic.toolName, category: topic.category, title: topic.title,
       question: topic.question, author: "Visiteur", createdAt: topic.createdAt },
     replies: (result.results || []).map(row => ({
       author: "Click&Team", message: row.message, createdAt: row.createdAt
@@ -410,7 +410,7 @@ async function getAdminTopic(request, env, publicId) {
     ).bind(topic.id).first()
   ]);
   return respond(request, env, {
-    topic: { publicId: topic.publicId, toolName: topic.toolName, title: topic.title,
+    topic: { publicId: topic.publicId, toolName: topic.toolName, category: topic.category, title: topic.title,
       question: topic.question, status: topic.status, author: "Visiteur",
       createdAt: topic.createdAt, notificationEnabled: Boolean(pair[1]) },
     replies: (pair[0].results || []).map(row => ({
@@ -481,9 +481,10 @@ async function processPendingNotifications(env) {
         if (!recipient) throw new Error("ADMIN_NOTIFICATION_EMAIL_MISSING");
         subject = "Nouvelle question sur Click&Team";
         textBody = "Une nouvelle question a été publiée.\n\nOutil : " + job.toolName +
-          "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
+          "\nCatégorie : " + job.category + "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
         htmlBody = "<p>Une nouvelle question a été publiée.</p><p><strong>Outil :</strong> " +
-          escapeHtml(job.toolName) + "<br><strong>Sujet :</strong> " + escapeHtml(job.title) +
+          escapeHtml(job.toolName) + "<br><strong>Catégorie :</strong> " + escapeHtml(job.category) +
+          "<br><strong>Sujet :</strong> " + escapeHtml(job.title) +
           "</p><p>" + escapeHtml(job.question).replace(/\n/g, "<br>") +
           '</p><p><a href="' + escapeHtml(link) + '">Voir la discussion</a></p>';
       } else {
