@@ -32,3 +32,8 @@ test("admin visitor content is assigned through textContent", () => {
   assert.match(adminClient, /makeText\("p","",data\.topic\.question\)/);
   assert.match(adminClient, /article\.append\(head,makeText\("p","",reply\.message\)\)/);
 });
+
+test("public preview indicator has explicit French and English labels", () => {
+  assert.match(publicClient, /preview:"PRÉVISUALISATION"/);
+  assert.match(publicClient, /preview:"PREVIEW"/);
+});
