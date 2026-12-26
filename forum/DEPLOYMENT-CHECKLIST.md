@@ -13,12 +13,15 @@
 
 ## À réaliser dans la branche de prévisualisation
 
-- [ ] Construire la page publique des sujets et le formulaire.
-- [ ] Construire la page de connexion et le tableau de bord privé.
+- [x] Construire la page publique des sujets et le formulaire de démonstration bilingue.
+- [x] Construire la maquette du tableau de bord privé d'administration.
+- [x] Relier la carte « Poser une question » de l'accueil à l'espace public.
+- [x] Prévoir les états « en attente » et « réponse publiée » dans les discussions de démonstration.
+- [x] Prévoir le retour à la ligne, les hauteurs adaptatives et les règles responsive.
 - [ ] Implémenter le Worker, puis tester chaque route.
 - [ ] Tester le chiffrement/déchiffrement des e-mails.
 - [ ] Tester les notifications et leur reprise en cas d'échec.
-- [ ] Effectuer les essais de sécurité et d'affichage mobile/ordinateur.
+- [ ] Effectuer les essais de sécurité et d'affichage dans un navigateur sur mobile/ordinateur.
 
 ## Configuration à effectuer avec le propriétaire des comptes
 
