@@ -30,6 +30,8 @@
 - [x] Correction de la récupération des champs e-mail chiffrés avant déchiffrement.
 - [x] Adresse e-mail absente de l'interface d'administration et du flux public.
 - [x] Textes utilisateur rendus comme texte brut côté navigateur.
+- [x] Badge de la page publique corrigé et bandeau permanent « Environnement de prévisualisation » ajouté en français et anglais.
+- [x] Tests CI de présence et de traduction du bandeau Preview (29 tests réussis, 0 échec).
 
 ## Correctifs récents sur la branche Preview
 
@@ -49,7 +51,7 @@
 - [x] Vérifier le refus d'une session administrateur expirée et la limitation à six tentatives de connexion par fenêtre de quinze minutes.
 - [x] Tester le refus Turnstile absent, hostname non autorisé et honeypot rempli.
 - [x] Tester les échecs Brevo : remise en file après erreur temporaire et statut failed après la cinquième tentative.
-- [x] Dernière CI GitHub : Node 22, 27 tests automatisés, 27 réussis, 0 échec (la dernière exécution après le correctif Turnstile est verte).
+- [x] Dernière CI GitHub : Node 22, 29 tests automatisés, 29 réussis, 0 échec (la dernière exécution après le correctif Turnstile est verte).
 - [x] Test SQLite de migration D1 et de suppression en cascade (topics → private_contacts, replies, notification_jobs).
 - [x] Plan de transfert sélectif sans merge global ajouté dans forum/PRODUCTION-TRANSFER-PLAN.md.
 - [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
