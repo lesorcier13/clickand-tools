@@ -72,6 +72,22 @@ function environment(DB) {
   };
 }
 
+test("public question rate limit returns 429 before Turnstile or D1 write", async () => {
+  const DB = makeDb();
+  const originalPrepare = DB.prepare.bind(DB);
+  DB.prepare = sql => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("RETURNING hit_count")) {
+      statement.first = async () => ({ hit_count: 5 });
+    }
+    return statement;
+  };
+  const response = await worker.fetch(submission(), environment(DB));
+  assert.equal(response.status, 429);
+  assert.deepEqual(await response.json(), { error: "rate_limited" });
+  assert.equal(DB.batches.length, 0);
+});
+
 test("visitor email without notification consent is rejected before Turnstile or D1 write", async () => {
   const DB = makeDb();
   const response = await worker.fetch(submission({
