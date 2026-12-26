@@ -51,8 +51,12 @@ async function importEmailKey(env, version) {
   );
 }
 
+export function activeEmailKeyVersion(env) {
+  return readKeyVersion(env.EMAIL_ENCRYPTION_KEY_VERSION, 1);
+}
+
 export async function encryptEmail(email, publicId, env) {
-  const keyVersion = readKeyVersion(env.EMAIL_ENCRYPTION_KEY_VERSION, 1);
+  const keyVersion = activeEmailKeyVersion(env);
   const key = await importEmailKey(env, keyVersion);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ciphertext = await crypto.subtle.encrypt(
