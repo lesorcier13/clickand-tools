@@ -1,0 +1,46 @@
+# Liste de préparation avant mise en service
+
+## Déjà préparé
+
+- [x] Architecture gratuite Cloudflare Workers + D1, Turnstile et Brevo.
+- [x] Modèle de données D1 initial.
+- [x] Séparation entre contenus publics et e-mails privés.
+- [x] Contrat des routes publiques et privées.
+- [x] Règle de session d'administration côté serveur.
+- [x] Contrôles de validation et de notification documentés.
+- [x] Exigences de mise en page : aucun débordement, textes longs et mobile.
+- [x] Syntaxe du schéma SQL vérifiée localement avec SQLite.
+
+## À réaliser dans la branche de prévisualisation
+
+- [ ] Construire la page publique des sujets et le formulaire.
+- [ ] Construire la page de connexion et le tableau de bord privé.
+- [ ] Implémenter le Worker, puis tester chaque route.
+- [ ] Tester le chiffrement/déchiffrement des e-mails.
+- [ ] Tester les notifications et leur reprise en cas d'échec.
+- [ ] Effectuer les essais de sécurité et d'affichage mobile/ordinateur.
+
+## Configuration à effectuer avec le propriétaire des comptes
+
+Aucune clé secrète ne doit être communiquée dans une conversation ni ajoutée à Git.
+
+- [ ] Compte Cloudflare et espace de déploiement Worker.
+- [ ] Base D1 créée et migration appliquée.
+- [ ] Clés publique et secrète Turnstile.
+- [ ] Secrets Worker : secret d'administration/session, clé de chiffrement, clé API Brevo, adresse de notification administrateur et adresse d'expédition vérifiée.
+- [ ] Vérification du nom de domaine et des paramètres DNS nécessaires à l'expédition des e-mails.
+
+## Décisions à finaliser avant ouverture publique
+
+- [ ] Durée de conservation des adresses e-mail privées.
+- [ ] Procédure de suppression d'une question et de ses données personnelles.
+- [ ] Autoriser ou non les visiteurs à ajouter un message après leur question initiale.
+- [ ] Adresse de notification de l'administrateur et adresse d'expédition Brevo.
+- [ ] Vérifier et compléter les mentions d'information et la politique de confidentialité.
+
+## Garde-fous de publication
+
+- Aucun déploiement vers le site public sans autorisation explicite.
+- Aucun changement sur la branche `main` pendant la phase de développement.
+- Les maquettes et données de démonstration doivent être clairement signalées comme fictives.
+- Ne jamais inclure de secret, adresse e-mail privée ou vraie donnée de visiteur dans les captures d'écran.
