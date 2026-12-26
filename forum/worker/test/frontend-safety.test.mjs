@@ -66,3 +66,13 @@ test("public question submit waits for Turnstile, publication consent and email 
   assert.match(publicClient, /field\?\.addEventListener\("change", updateSubmitState\)/);
   assert.ok(publicClient.includes('callback:(token)=>{ turnstileToken = token; setTurnstileStatus(""); updateSubmitState(); }'));
 });
+
+test("public submit button is disabled in HTML before JavaScript initializes", () => {
+  assert.match(publicHtml, /<button[^>]*class="form-submit wide"[^>]*disabled[^>]*type="submit"/);
+});
+
+test("disabled public submit button has a visibly distinct style", () => {
+  assert.match(publicHtml, /class="form-submit wide"/);
+  assert.match(publicCss, /\.form-submit:disabled\{/);
+  assert.match(publicCss, /\.form-submit:enabled:hover\{/);
+});
