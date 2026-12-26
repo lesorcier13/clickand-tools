@@ -6,6 +6,7 @@ compatibility_date = "2026-12-26"
 CORS_ORIGIN = "https://lesorcier13.github.io"
 PUBLIC_SITE_URL = "https://lesorcier13.github.io/clickand-tools/"
 FROM_NAME = "Click&Team"
+FROM_EMAIL = "lesorcier13@gmail.com"
 
 [[d1_databases]]
 binding = "DB"
