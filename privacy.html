@@ -31,7 +31,7 @@
     <div class="policy-content">
       <div class="policy-review-note">
         <strong>PRÉVISUALISATION — DOCUMENT NON PRÊT À PUBLIER</strong>
-        Click&Team est uniquement un nom de marque : aucune société ni personne morale Click&Team n'est déclarée. Le responsable des traitements du site est une personne physique. Avant publication, il faut confirmer l'identité à indiquer, la qualification de l'édition du site au regard de la LCEN, les modalités de mentions légales applicables, l'adresse de contact et les paramètres réels du compte GoatCounter.
+        Click&Team est uniquement un nom de marque : aucune société ni personne morale Click&Team n'est déclarée. Le responsable des traitements du site est une personne physique. Avant publication, il faut confirmer l'identité à indiquer, la qualification de l'édition du site au regard de la LCEN, les modalités de mentions légales applicables, l'adresse de contact, les paramètres réels de GoatCounter, la durée de conservation des e-mails du forum et la configuration effective des services Cloudflare et Brevo.
       </div>
 
       <section class="policy-language" data-policy-lang="fr">
@@ -69,7 +69,16 @@
         <p>Pour empêcher GoatCounter de compter les visites de ce navigateur, le fournisseur documente un mécanisme d'exclusion : <a href="https://lesorcier13.github.io/clickand-tools/#toggle-goatcounter">activer l'exclusion GoatCounter sur ce navigateur</a>, puis recharger la page si nécessaire. Cette exclusion ne modifie pas les journaux techniques gérés par GitHub ni les requêtes nécessaires au chargement de Google Fonts.</p>
         <p>Vous pouvez également introduire une réclamation auprès de la <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">CNIL</a>.</p>
 
-        <h2>8. Confidentialité des logiciels Click&</h2>
+        <h2>8. Espace public de questions-réponses</h2>
+        <p>Le site propose un espace public de questions et réponses consacré aux outils Click&. Lorsqu'une question est envoyée après validation de la protection anti-robot, son outil concerné, sa catégorie, son titre, son texte et sa date de publication deviennent visibles publiquement. L'auteur apparaît sous le nom générique « Visiteur ». Les réponses sont publiées dans le même sujet sous le nom « Click&Team ». Il n'est pas nécessaire de créer un compte. Cet espace n'est donc pas un canal de support privé : ne publiez aucune donnée personnelle, information confidentielle ou contenu dont vous ne souhaitez pas la diffusion publique.</p>
+        <p><strong>Adresse e-mail facultative :</strong> si vous saisissez une adresse e-mail et cochez séparément la case d'accord aux notifications, elle est utilisée uniquement pour vous envoyer un e-mail lorsqu'une réponse est publiée dans votre discussion. L'adresse est chiffrée par l'application avant son enregistrement dans la base de données. Elle n'est pas affichée dans le sujet public et n'est pas communiquée à l'interface d'administration. Elle est déchiffrée par le service uniquement au moment de préparer l'envoi de la notification. Sans adresse ou sans accord à la notification, aucune notification par e-mail n'est envoyée ; vous pouvez revenir sur l'URL publique du sujet pour consulter la réponse.</p>
+        <p><strong>Services techniques du forum :</strong> le site web statique reste hébergé par GitHub Pages. Le traitement des sujets et des réponses est prévu au moyen de Cloudflare Workers et Cloudflare D1. La base D1 est prévue pour être créée avec la juridiction « EU » afin que cette base de données fonctionne et stocke ses données dans l'Union européenne. Cette restriction concerne la base D1 elle-même ; elle ne garantit pas, à elle seule, que l'exécution du Worker, les signaux techniques reçus en périphérie du réseau ou tous les traitements de Cloudflare ont lieu dans l'Union européenne.</p>
+        <p>La protection anti-robot Cloudflare Turnstile traite des signaux techniques pour distinguer les visiteurs des robots. Selon l'addendum de confidentialité de Cloudflare, ces signaux peuvent comprendre l'adresse IP du client, l'empreinte TLS, l'en-tête User-Agent, la clé du widget et l'origine du site. Le Worker utilise également temporairement une empreinte HMAC de l'adresse IP fournie par Cloudflare pour limiter les envois répétés ; l'application ne conserve pas l'adresse IP brute dans sa base de données. La configuration de départ du Worker désactive les journaux d'observabilité persistants ; ce réglage devra être vérifié lors du déploiement.</p>
+        <p>Lorsque vous avez demandé une notification, le prestataire Brevo reçoit l'adresse de destination ainsi que le contenu nécessaire à l'envoi de l'e-mail transactionnel. Brevo indique que les serveurs utilisés pour traiter et stocker les données de son service sont situés dans l'Union européenne. Les traitements de Cloudflare, de Turnstile et de Brevo restent soumis à leurs propres conditions et politiques de confidentialité.</p>
+        <p><strong>Conservation :</strong> les questions et réponses publiques restent accessibles jusqu'à leur suppression par l'administration. L'adresse e-mail facultative est conservée avec le sujet afin de permettre l'envoi de la notification demandée ; elle est supprimée avec les données du sujet lorsque celui-ci est supprimé. La durée maximale de conservation des sujets et des adresses e-mail, ainsi que les modalités opérationnelles de traitement des demandes de suppression, doivent encore être fixées et documentées avant l'ouverture publique de cet espace.</p>
+        <p>Documentation des fournisseurs : <a href="https://developers.cloudflare.com/d1/configuration/data-location/" target="_blank" rel="noopener noreferrer">lieu de stockage D1</a>, <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/" target="_blank" rel="noopener noreferrer">addendum de confidentialité Turnstile</a> et <a href="https://help.brevo.com/hc/fr/articles/360001005510-Lieux-de-stockage-des-donn%C3%A9es" target="_blank" rel="noopener noreferrer">lieux de stockage Brevo</a>.</p>
+
+        <h2>9. Confidentialité des logiciels Click&</h2>
         <p>Les logiciels Click& sont distincts du site web. Leurs traitements locaux et leurs conditions propres sont décrits dans leurs politiques respectives :</p>
         <ul>
           <li><a href="https://lesorcier13.github.io/lesorcier013.github.io/privacy.html" target="_blank" rel="noopener noreferrer">Click&Search Free et Click&Search Pro</a></li>
@@ -78,7 +87,7 @@
         </ul>
         <p>Les achats, téléchargements et comptes éditeurs gérés par Autodesk Marketplace relèvent des conditions et politiques propres à Autodesk.</p>
 
-        <h2>9. Contact</h2>
+        <h2>10. Contact</h2>
         <p>Pour toute question relative à cette politique ou à la protection des données sur le site, contactez l'éditeur à l'adresse indiquée à la section 1.</p>
       </section>
 
@@ -117,7 +126,16 @@
         <p>To prevent GoatCounter from counting visits from this browser, the provider documents an opt-out mechanism: <a href="https://lesorcier13.github.io/clickand-tools/#toggle-goatcounter">enable GoatCounter opt-out for this browser</a>, then reload the page if necessary. This does not change technical logs managed by GitHub or the requests needed to load Google Fonts.</p>
         <p>You may also lodge a complaint with the <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">CNIL</a>, the French data protection authority.</p>
 
-        <h2>8. Click& software privacy</h2>
+        <h2>8. Public questions and answers forum</h2>
+        <p>The website provides a public questions-and-answers area about Click& tools. Once a question has passed the anti-bot check and is submitted, the concerned tool, category, title, text and publication date become publicly visible. The author is displayed under the generic name “Visiteur”. Replies are published in the same topic under the name “Click&Team”. Visitors do not need to create an account. This is not a private support channel: do not include personal data, confidential information or content that you do not want to make public.</p>
+        <p><strong>Optional email address:</strong> if you enter an email address and separately tick the email-notification consent box, it is used only to send you an email when a reply is published in your discussion. The application encrypts the address before storing it in the database. It is not shown in the public topic and is not provided to the administration interface. It is decrypted by the service only when preparing the requested notification. If you do not provide an address or do not consent to email notifications, no email is sent; you can return to the public topic URL to read the reply.</p>
+        <p><strong>Forum service providers:</strong> the static website remains hosted by GitHub Pages. Forum topics and replies are planned to be processed using Cloudflare Workers and Cloudflare D1. The D1 database is planned to be created with the “EU” jurisdiction so that this database runs and stores data within the European Union. This restriction applies to the D1 database itself; it does not, by itself, guarantee that Worker execution, technical signals received at Cloudflare's network edge, or all Cloudflare processing take place within the European Union.</p>
+        <p>Cloudflare Turnstile's anti-bot protection processes technical signals to distinguish visitors from automated bots. According to Cloudflare's Turnstile Privacy Addendum, these signals may include the client's IP address, TLS fingerprint, User-Agent header, widget sitekey and website origin. The Worker also temporarily uses an HMAC fingerprint derived from the IP address supplied by Cloudflare to limit repeated submissions; the application does not store the raw IP address in its database. The Worker starter configuration disables persistent Observability logs; this setting must be verified when the service is deployed.</p>
+        <p>When you request an email notification, Brevo receives the destination address and the content needed to send the transactional email. Brevo states that the servers used to process and store data for its service are located within the European Union. Cloudflare, Turnstile and Brevo processing remains subject to their own terms and privacy policies.</p>
+        <p><strong>Retention:</strong> public questions and replies remain available until removed by the administrator. The optional email address is stored with its topic so that the requested notification can be sent; it is deleted with the topic data when that topic is deleted. The maximum retention period for topics and email addresses, as well as the operational process for handling deletion requests, still needs to be defined and documented before this public area is opened.</p>
+        <p>Provider documentation: <a href="https://developers.cloudflare.com/d1/configuration/data-location/" target="_blank" rel="noopener noreferrer">D1 data location</a>, <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/" target="_blank" rel="noopener noreferrer">Turnstile Privacy Addendum</a> and <a href="https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location" target="_blank" rel="noopener noreferrer">Brevo data storage location</a>.</p>
+
+        <h2>9. Click& software privacy</h2>
         <p>Click& applications are separate from this website. Their local processing and product-specific terms are described in their respective policies:</p>
         <ul>
           <li><a href="https://lesorcier13.github.io/lesorcier013.github.io/privacy.html" target="_blank" rel="noopener noreferrer">Click&Search Free and Click&Search Pro</a></li>
@@ -126,7 +144,7 @@
         </ul>
         <p>Purchases, downloads and publisher accounts managed through Autodesk Marketplace are subject to Autodesk's own terms and privacy policies.</p>
 
-        <h2>9. Contact</h2>
+        <h2>10. Contact</h2>
         <p>For questions about this policy or data protection on this website, contact the publisher using the address listed in section 1.</p>
       </section>
     </div>
