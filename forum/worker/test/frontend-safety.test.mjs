@@ -50,7 +50,7 @@ test("public preview banner is persistent, bilingual and visibly styled", () => 
 });
 
 test("Turnstile failures are visibly announced and block submission", () => {
-  assert.match(publicClient, /script\\.onerror\\s*=/);
+  assert.ok(publicClient.includes("script.onerror ="));
   assert.match(publicClient, /turnstileLoadError/);
   assert.match(publicClient, /turnstileExpired/);
   assert.match(publicClient, /turnstileStatus/);
