@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/index.js && node --check ../admin-live.js && node --check ../forum-live.js && node --check ../forum.js && node --check scripts/create-admin-hash.mjs && node --check scripts/create-secrets.mjs",
+    "check": "node --check src/index.js && node --check ../admin-live.js && node --check ../forum-live.js && node --check ../forum.js && node --check scripts/create-admin-hash.mjs && node --check scripts/create-secrets.mjs && node --test test/*.test.mjs",
     "d1:apply": "wrangler d1 migrations apply clickteam-forum-preview --remote --config wrangler.preview.toml",
     "dev": "wrangler dev --config wrangler.preview.toml",
     "deploy": "wrangler deploy --config wrangler.preview.toml"
