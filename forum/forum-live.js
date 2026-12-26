@@ -237,6 +237,7 @@
         return;
       }
       try {
+        antiSpamBox.replaceChildren();
         turnstileWidget = window.turnstile.render(antiSpamBox, {
           sitekey:siteKey,
           action:"forum_question",
