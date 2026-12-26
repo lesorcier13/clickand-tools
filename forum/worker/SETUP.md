@@ -64,7 +64,17 @@ npx wrangler secret put ADMIN_PASSWORD_HASH
 
 Le mot de passe en clair n'est ni enregistré dans le dépôt ni transmis au Worker. Le Worker ne reçoit que le hash PBKDF2 configuré comme secret.
 
-## 5. Configurer Turnstile
+## 5. Déployer le Worker de développement
+
+Après avoir renseigné le `database_id` local et appliqué la migration, déployer le Worker de développement :
+
+```powershell
+npx wrangler deploy
+```
+
+Cette opération crée le Worker Cloudflare ; elle ne publie pas les pages GitHub Pages et ne modifie pas la branche `main`. Tant que les secrets ne sont pas configurés, les fonctions qui en dépendent restent indisponibles.
+
+## 6. Configurer Turnstile
 
 Dans Cloudflare, créer un widget Turnstile qui autorise le domaine :
 
@@ -79,7 +89,7 @@ npx wrangler secret put TURNSTILE_SECRET
 
 La clé publique peut être présente dans le JavaScript du site. La clé secrète reste uniquement dans les secrets du Worker. La validation serveur Siteverify est obligatoire.
 
-## 6. Configurer Brevo
+## 7. Configurer Brevo
 
 Dans Brevo, vérifier une adresse d'expédition. L'authentification du domaine avec SPF/DKIM est recommandée pour la délivrabilité. Créer ou récupérer une clé API transactionnelle.
 
@@ -93,7 +103,7 @@ npx wrangler secret put FROM_EMAIL
 
 La valeur `ADMIN_NOTIFICATION_EMAIL` reçoit les alertes de nouvelle question. `FROM_EMAIL` est l'adresse d'expédition vérifiée chez Brevo. Les clés API et adresses privées ne doivent pas être placées dans le JavaScript public.
 
-## 7. Configurer l'URL publique du Worker
+## 8. Configurer l'URL publique du Worker
 
 Après le premier déploiement de développement, copier l'origine du Worker (sans `/api` et sans barre oblique finale) dans `apiBaseUrl` du fichier `forum/config.js`.
 
@@ -103,7 +113,7 @@ Le site statique utilise l'origine :
 
 Cette valeur correspond à `CORS_ORIGIN` dans le fichier Wrangler. Ne pas utiliser `*` pour CORS.
 
-## 8. Développement et tests — pas de mise en service publique
+## 9. Développement et tests — pas de mise en service publique
 
 - Vérifier le code : `npm run check`.
 - Démarrer l'environnement de développement : `npx wrangler dev`.
@@ -116,7 +126,7 @@ Cette valeur correspond à `CORS_ORIGIN` dans le fichier Wrangler. Ne pas utilis
 
 Le fichier Wrangler fourni désactive les journaux d'observabilité persistants. Toute modification de cette option doit être prise en compte dans la politique de confidentialité et dans les vérifications avant ouverture.
 
-## 9. Garde-fous
+## 10. Garde-fous
 
 - Ne jamais ajouter de secret dans GitHub.
 - Ne jamais saisir de secret dans une conversation ChatGPT.
