@@ -28,7 +28,7 @@ The visitor question is public immediately after server-side validation. Turnsti
 
 ## Notifications
 
-The Worker writes notification jobs to D1. A five-minute Cron Trigger processes pending jobs and retries failures up to five times. The Worker sends through Brevo's transactional email endpoint. A valid verified sender must be configured first.
+The Worker writes notification jobs to D1. A five-minute Cron Trigger atomically claims each job so concurrent runs do not send the same pending job at once. A processing lock older than 15 minutes is recovered automatically. Failed sends are retried up to five times. This is an at-least-once delivery design: if Brevo accepts a message but the Worker stops before D1 records success, a retry can result in a duplicate email. The Worker sends through Brevo's transactional email endpoint. A valid verified sender must be configured first.
 
 ## Data location and observability
 
@@ -40,7 +40,7 @@ Use this command when creating the database:
 npx wrangler d1 create clickteam-forum --jurisdiction eu
 ```
 
-The example Wrangler configuration explicitly disables persisted Worker Observability logs. Keep application logs free of question text, email addresses, tokens, and IP addresses. Turnstile separately processes technical anti-bot signals under Cloudflare's Turnstile privacy terms.
+The example Wrangler configuration explicitly disables persisted Worker Observability logs. Keep application logs free of question text, email addresses, tokens, and IP addresses. The EU jurisdiction applies to the D1 database; it does not guarantee that all Cloudflare edge processing or service metadata is confined to the EU. Turnstile separately processes technical anti-bot signals under Cloudflare's Turnstile privacy terms.
 
 ## Local development and deployment setup
 
