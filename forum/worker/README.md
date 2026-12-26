@@ -30,13 +30,29 @@ The visitor question is public immediately after server-side validation. Turnsti
 
 The Worker writes notification jobs to D1. A five-minute Cron Trigger processes pending jobs and retries failures up to five times. The Worker sends through Brevo's transactional email endpoint. A valid verified sender must be configured first.
 
+## Data location and observability
+
+Create the D1 database with the EU jurisdiction from the outset. Cloudflare documents that the jurisdiction restricts where the D1 database runs and stores data, and that this setting cannot be added or changed after database creation. It applies to the D1 database itself; it does not, by itself, guarantee that every Worker execution, edge request signal, or Cloudflare service log is processed in the EU.
+
+Use this command when creating the database:
+
+```powershell
+npx wrangler d1 create clickteam-forum --jurisdiction eu
+```
+
+The example Wrangler configuration explicitly disables persisted Worker Observability logs. Keep application logs free of question text, email addresses, tokens, and IP addresses. Turnstile separately processes technical anti-bot signals under Cloudflare's Turnstile privacy terms.
+
 ## Local development and deployment setup
 
 1. Copy wrangler.example.toml to wrangler.toml.
-2. Create a D1 database and replace database_id with the returned identifier.
-3. Apply the migration with Wrangler.
-4. Set the secrets listed above via Wrangler.
-5. Serve or deploy only to a private development endpoint while the front-end uses a configured API URL.
+2. Create the D1 database with `--jurisdiction eu` as shown above; do not create it first with the default jurisdiction.
+3. Replace database_id with the identifier returned by Wrangler.
+4. Apply the migration with Wrangler: `npx wrangler d1 migrations apply clickteam-forum --remote`.
+5. Generate local random keys with `node scripts/create-secrets.mjs` and generate the admin password hash with `node scripts/create-admin-hash.mjs`.
+6. Add each value with `npx wrangler secret put SECRET_NAME`. Do not send secret values in chat or commit them.
+7. Configure the Turnstile widget for `lesorcier13.github.io` and use its public site key in `forum/config.js`; store its secret only in Worker secrets.
+8. Verify a Brevo sender and set the Brevo API key, admin notification address and sender address as Worker secrets.
+9. Deploy only to a private development Worker and set its public origin in `forum/config.js`.
 
 The public front-end origin and Worker API origin are different hosts. This API deliberately uses a narrow CORS allow-list and bearer sessions rather than third-party cookies. Do not enable wildcard CORS.
 
