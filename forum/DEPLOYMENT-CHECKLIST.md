@@ -10,6 +10,11 @@
 - [x] Contrôles de validation et de notification documentés.
 - [x] Exigences de mise en page : aucun débordement, textes longs et mobile.
 - [x] Syntaxe du schéma SQL vérifiée localement avec SQLite.
+- [x] Colonne catégorie ajoutée au modèle D1 et aux réponses API.
+- [x] Migration D1 nettoyée : pas de modification de `PRAGMA foreign_keys`.
+- [x] Consentement distinct et facultatif pour la notification e-mail.
+- [x] Honeypot ajouté au formulaire et masqué visuellement.
+- [x] Authentification documentée avec jeton Bearer temporaire, hashé en base.
 
 ## À réaliser dans la branche de prévisualisation
 
@@ -18,9 +23,13 @@
 - [x] Relier la carte « Poser une question » de l'accueil à l'espace public.
 - [x] Prévoir les états « en attente » et « réponse publiée » dans les discussions de démonstration.
 - [x] Prévoir le retour à la ligne, les hauteurs adaptatives et les règles responsive.
-- [ ] Implémenter le Worker, puis tester chaque route.
-- [ ] Tester le chiffrement/déchiffrement des e-mails.
-- [ ] Tester les notifications et leur reprise en cas d'échec.
+- [x] Implémenter les routes principales du Worker (source non déployée).
+- [x] Vérifier la syntaxe JavaScript du Worker et du formulaire.
+- [x] Exécuter la migration et tester les suppressions en cascade dans SQLite local.
+- [ ] Tester les routes HTTP sur un environnement Worker de développement avec D1.
+- [ ] Tester le chiffrement/déchiffrement AES-GCM dans l'environnement Worker.
+- [ ] Tester Turnstile sur un domaine réel.
+- [ ] Tester les notifications Brevo et leur reprise en cas d'échec.
 - [ ] Effectuer les essais de sécurité et d'affichage dans un navigateur sur mobile/ordinateur.
 
 ## Configuration à effectuer avec le propriétaire des comptes
