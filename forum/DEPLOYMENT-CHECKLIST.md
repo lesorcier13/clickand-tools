@@ -44,9 +44,11 @@
 - [x] Tests automatisés AES-GCM v1/v2, migration progressive de clés, chiffrement lié au public_id, altération des chiffrés, accès admin non authentifié, refus d'origine CORS et forme des réponses publiques.
 - [x] Tester la limite de fréquence des publications publiques (HTTP 429).
 - [x] Vérifier le refus des routes admin sans session, le mot de passe erroné, le hash de session stocké en D1, la déconnexion et le refus du jeton révoqué.
+- [x] Vérifier le refus d'une session administrateur expirée et la limitation à six tentatives de connexion par fenêtre de quinze minutes.
 - [x] Tester le refus Turnstile absent, hostname non autorisé et honeypot rempli.
 - [x] Tester les échecs Brevo : remise en file après erreur temporaire et statut failed après la cinquième tentative.
-- [x] Dernière CI GitHub : Node 22, 25 tests automatisés, 25 réussis, 0 échec (commit 0ddd386).
+- [x] Dernière CI GitHub : Node 22, 27 tests automatisés, 27 réussis, 0 échec (commit f720fcf).
+- [x] Test SQLite de migration D1 et de suppression en cascade (topics → private_contacts, replies, notification_jobs).
 - [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
 - [ ] Tester l'expiration réelle d'une session après huit heures dans un navigateur.
 - [x] Garde-fou CI contre innerHTML, outerHTML, insertAdjacentHTML, document.write, eval et new Function dans les clients du forum.
@@ -54,7 +56,7 @@
 - [ ] Tester le scénario de doublon possible si Brevo accepte un message avant interruption du Worker.
 - [ ] Tester le mécanisme de désabonnement/retrait du consentement ; il n'existe pas encore d'API de retrait distincte.
 - [ ] Vérifier les notifications lorsque l'adresse est absente ou sans consentement.
-- [ ] Vérifier les suppressions en cascade dans la D1 distante Preview.
+- [ ] Vérifier les suppressions en cascade dans la D1 distante Preview (le schéma SQLite local/CI confirme les règles, mais le contrôle direct de la D1 Cloudflare distante reste à faire).
 - [x] Ajouter les en-têtes X-Frame-Options, nosniff, Referrer-Policy et Permissions-Policy pour les pages forum Preview.
 - [x] Ajouter une CSP report-only limitée au forum Preview pour observer Turnstile, Cloudflare Worker et Google Fonts sans bloquer la page.
 - [x] Ajouter des tests statiques empêchant l'usage des principaux sinks HTML dangereux dans les clients du forum.
