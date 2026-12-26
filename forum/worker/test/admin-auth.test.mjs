@@ -20,6 +20,7 @@ function makeDb() {
   const db = {
     get session() { return session; },
     get insertedSession() { return insertedSession; },
+    setSession(value) { session = value; },
     prepare(sql) {
       return {
         sql,
@@ -102,6 +103,44 @@ test("admin login stores only a session hash and bearer token is revocable", asy
 
   const afterLogout = await worker.fetch(req("/admin/topics?status=all", "GET", undefined, loginBody.token), env);
   assert.equal(afterLogout.status, 401);
+});
+
+test("an expired administrator session is rejected", async () => {
+  const DB = makeDb();
+  const expiredToken = "A".repeat(43);
+  const expiredHash = createHash("sha256").update(expiredToken).digest("hex");
+  DB.setSession({
+    session_hash: expiredHash,
+    created_at: Math.floor(Date.now() / 1000) - 9 * 60 * 60,
+    expires_at: Math.floor(Date.now() / 1000) - 1
+  });
+  const response = await worker.fetch(req("/admin/topics?status=all", "GET", undefined, expiredToken), {
+    DB,
+    CORS_ORIGIN: origin
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "unauthorized" });
+});
+
+test("repeated administrator login attempts are rate limited", async () => {
+  const DB = makeDb();
+  const originalPrepare = DB.prepare.bind(DB);
+  DB.prepare = sql => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("RETURNING hit_count")) {
+      statement.first = async () => ({ hit_count: 7 });
+    }
+    return statement;
+  };
+  const response = await worker.fetch(req("/admin/session", "POST", { password }), {
+    DB,
+    CORS_ORIGIN: origin,
+    RATE_LIMIT_SECRET: "e".repeat(64),
+    ADMIN_PASSWORD_HASH: makePasswordHash(password)
+  });
+  assert.equal(response.status, 429);
+  assert.deepEqual(await response.json(), { error: "rate_limited" });
+  assert.equal(DB.session, null);
 });
 
 test("wrong admin password never creates a session", async () => {
