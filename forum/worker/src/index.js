@@ -307,63 +307,47 @@ async function getPublicTopic(request, env, publicId) {
 }
 
 async function createAdminSession(request, env) {
-  let stage = "rate_limit";
-  try {
-    if (!await rateAllowed(request, env, "admin-login", 6, LOGIN_WINDOW_SECONDS)) {
-      return respond(request, env, { error: "rate_limited" }, 429);
-    }
-    stage = "read_credentials";
-    const body = await readJson(request);
-    if (!body || typeof body.password !== "string" || body.password.length < 1 || body.password.length > 512) {
-      return respond(request, env, { error: "invalid_credentials" }, 401);
-    }
-    stage = "verify_password";
-    if (!env.ADMIN_PASSWORD_HASH || !await verifyPassword(body.password, env.ADMIN_PASSWORD_HASH)) {
-      return respond(request, env, { error: "invalid_credentials" }, 401);
-    }
-    stage = "create_session";
-    const token = randomToken(32);
-    const sessionHash = await sha256Hex(token);
-    const now = Math.floor(Date.now() / 1000);
-    const expiresAt = now + SESSION_SECONDS;
-    await env.DB.prepare(
-      "INSERT INTO admin_sessions (session_hash, created_at, expires_at) VALUES (?, ?, ?)"
-    ).bind(sessionHash, now, expiresAt).run();
-    return respond(request, env, { success: true, token, expiresAt }, 200);
-  } catch (error) {
-    console.error("forum_admin_session_failure", stage, error instanceof Error ? error.name : "UnknownError");
-    throw error;
+  if (!await rateAllowed(request, env, "admin-login", 6, LOGIN_WINDOW_SECONDS)) {
+    return respond(request, env, { error: "rate_limited" }, 429);
   }
+  const body = await readJson(request);
+  if (!body || typeof body.password !== "string" || body.password.length < 1 || body.password.length > 512) {
+    return respond(request, env, { error: "invalid_credentials" }, 401);
+  }
+  if (!env.ADMIN_PASSWORD_HASH || !await verifyPassword(body.password, env.ADMIN_PASSWORD_HASH)) {
+    return respond(request, env, { error: "invalid_credentials" }, 401);
+  }
+  const token = randomToken(32);
+  const sessionHash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + SESSION_SECONDS;
+  await env.DB.prepare(
+    "INSERT INTO admin_sessions (session_hash, created_at, expires_at) VALUES (?, ?, ?)"
+  ).bind(sessionHash, now, expiresAt).run();
+  return respond(request, env, { success: true, token, expiresAt }, 200);
 }
 async function verifyPassword(password, encodedHash) {
   // Format: pbkdf2_sha256$100000$base64url-salt$base64url-derived-key
-  let step = "parse_hash";
+  const parts = encodedHash.split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
+  const iterations = Number(parts[1]);
+  if (!Number.isInteger(iterations) || iterations !== 100000) return false;
+
+  let salt;
+  let expected;
   try {
-    const parts = encodedHash.split("$");
-    if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
-    const iterations = Number(parts[1]);
-    if (!Number.isInteger(iterations) || iterations !== 100000) return false;
-    let salt;
-    let expected;
-    try {
-      salt = fromBase64Url(parts[2]);
-      expected = fromBase64Url(parts[3]);
-    } catch {
-      return false;
-    }
-    if (salt.length < 16 || expected.length !== 32) return false;
-    step = "import_pbkdf2_key";
-    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
-      { name: "PBKDF2" }, false, ["deriveBits"]);
-    step = "derive_pbkdf2_bits";
-    const bits = await crypto.subtle.deriveBits(
-      { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
-    step = "compare_derived_hash";
-    return constantTimeEqual(base64Url(new Uint8Array(bits)), parts[3]);
-  } catch (error) {
-    console.error("forum_password_crypto_failure", step, error instanceof Error ? error.name : "UnknownError");
-    throw error;
+    salt = fromBase64Url(parts[2]);
+    expected = fromBase64Url(parts[3]);
+  } catch {
+    return false;
   }
+  if (salt.length < 16 || expected.length !== 32) return false;
+
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
+    { name: "PBKDF2" }, false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
+  return constantTimeEqual(base64Url(new Uint8Array(bits)), parts[3]);
 }
 async function requireAdminSession(request, env) {
   const auth = request.headers.get("Authorization") || "";
