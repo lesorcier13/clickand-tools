@@ -35,3 +35,47 @@ jobs:
       - name: Check Worker and browser scripts
         working-directory: forum/worker
         run: npm run check
+      - name: Check D1 schema and delete cascades
+        working-directory: forum/worker
+        run: |
+          python - <<'PY'
+          import pathlib
+          import sqlite3
+          import time
+
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys = ON")
+          migration = pathlib.Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
+          db.executescript(migration)
+
+          now = int(time.time())
+          cursor = db.execute(
+              "INSERT INTO topics (public_id, tool_name, category, title, question_text, status, created_at, updated_at) "
+              "VALUES (?, ?, ?, ?, ?, 'published', ?, ?)",
+              ("cascade-test-public-id", "Click&Search", "usage", "Cascade test", "Testing related record deletion.", now, now),
+          )
+          topic_id = cursor.lastrowid
+          db.execute(
+              "INSERT INTO private_contacts (topic_id, email_ciphertext, email_iv, encryption_key_version, notification_consent, created_at) "
+              "VALUES (?, ?, ?, 1, 1, ?)",
+              (topic_id, "ciphertext", "twelve-byteiv", now),
+          )
+          reply = db.execute(
+              "INSERT INTO replies (topic_id, author_type, message_text, created_at) VALUES (?, 'clickteam', ?, ?)",
+              (topic_id, "Test reply", now),
+          )
+          db.execute(
+              "INSERT INTO notification_jobs (topic_id, reply_id, event_type, status, created_at) "
+              "VALUES (?, ?, 'new_reply_visitor', 'pending', ?)",
+              (topic_id, reply.lastrowid, now),
+          )
+          db.commit()
+
+          db.execute("DELETE FROM topics WHERE id = ?", (topic_id,))
+          for table in ("private_contacts", "replies", "notification_jobs"):
+              remaining = db.execute(f"SELECT COUNT(*) FROM {table} WHERE topic_id = ?", (topic_id,)).fetchone()[0]
+              assert remaining == 0, f"{table} cascade failed: {remaining} row(s) remain"
+
+          db.close()
+          print("D1 migration and all topic-related cascade deletes passed.")
+          PY
