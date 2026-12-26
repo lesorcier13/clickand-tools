@@ -2,6 +2,7 @@
   const config = window.CLICKTEAM_FORUM_CONFIG || {};
   const apiBase = String(config.apiBaseUrl || "").trim().replace(/\/+$/, "");
   if (!apiBase) return; // Stay in the clearly-labelled static demonstration mode.
+  document.body.dataset.liveForum = "true";
 
   const apiUrl = (path) => apiBase + "/api" + path;
   const form = document.getElementById("publicQuestionForm");
@@ -270,5 +271,11 @@
     }
   },true);
 
+  // Re-render API-backed list statuses after the language switcher updates the document language.
+  document.querySelectorAll("[data-lang]").forEach(button => {
+    button.addEventListener("click", () => {
+      window.setTimeout(() => loadTopics().catch(() => showNotice(msg("loadError"))), 0);
+    });
+  });
   loadTopics().catch(()=>showNotice(msg("loadError")));
 })();
