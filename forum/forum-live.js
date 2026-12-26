@@ -222,9 +222,40 @@
   };
   let turnstileToken = "";
   let turnstileWidget = null;
+  const submitFields = {
+    tool:document.getElementById("toolName"),
+    category:document.getElementById("topicCategory"),
+    title:document.getElementById("questionTitle"),
+    question:document.getElementById("questionText"),
+    email:document.getElementById("visitorEmail"),
+    emailConsent:document.getElementById("emailNotificationConsent"),
+    publicConsent:document.getElementById("publicConsent")
+  };
+  const updateSubmitState = () => {
+    if (!formSubmit) return;
+    const emailValue = submitFields.email?.value.trim() || "";
+    const emailConsentValid = emailValue
+      ? Boolean(submitFields.emailConsent?.checked)
+      : !submitFields.emailConsent?.checked;
+    const fieldsValid = Boolean(
+      submitFields.tool?.value.trim()
+      && submitFields.category?.value
+      && (submitFields.title?.value.trim().length || 0) >= 5
+      && (submitFields.question?.value.trim().length || 0) >= 10
+      && submitFields.publicConsent?.checked
+      && emailConsentValid
+      && (!emailValue || submitFields.email?.validity.valid)
+    );
+    formSubmit.disabled = !turnstileToken || !fieldsValid;
+  };
+  Object.values(submitFields).forEach(field => {
+    field?.addEventListener("input", updateSubmitState);
+    field?.addEventListener("change", updateSubmitState);
+  });
+  updateSubmitState();
   if (!siteKey) {
     if (antiSpamBox) antiSpamBox.textContent = msg("turnstileMissing");
-    if (formSubmit) formSubmit.disabled = true;
+    updateSubmitState();
   } else {
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -241,9 +272,9 @@
         turnstileWidget = window.turnstile.render(antiSpamBox, {
           sitekey:siteKey,
           action:"forum_question",
-          callback:(token)=>{ turnstileToken = token; setTurnstileStatus(""); if(formSubmit) formSubmit.disabled=false; },
-          "expired-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; setTurnstileStatus(msg("turnstileExpired")); },
-          "error-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; setTurnstileStatus(msg("turnstileError")); }
+          callback:(token)=>{ turnstileToken = token; setTurnstileStatus(""); updateSubmitState(); },
+          "expired-callback":()=>{ turnstileToken=""; updateSubmitState(); setTurnstileStatus(msg("turnstileExpired")); },
+          "error-callback":()=>{ turnstileToken=""; updateSubmitState(); setTurnstileStatus(msg("turnstileError")); }
         });
       } catch {
         setTurnstileStatus(msg("turnstileLoadError"));
@@ -316,7 +347,7 @@
       }
       showNotice(msg(key));
     } finally {
-      if (formSubmit) formSubmit.disabled = !turnstileToken;
+      updateSubmitState();
     }
   },true);
 
