@@ -17,6 +17,9 @@
       live:"EN LIGNE",
       preview:"PRÉVISUALISATION",
       turnstileMissing:"La protection anti-robot n'est pas encore configurée.",
+      turnstileLoadError:"La vérification anti-robot n'a pas pu être chargée. Rechargez la page ou réessayez sans bloqueur de contenu.",
+      turnstileExpired:"La vérification anti-robot a expiré. Veuillez la renouveler.",
+      turnstileError:"La vérification anti-robot a rencontré une erreur. Veuillez réessayer.",
       turnstileWaiting:"Veuillez valider la protection anti-robot avant de publier.",
       validation:"Vérifiez les champs obligatoires, l'accord de publication et le consentement e-mail.",
       emailInvalid:"Vérifiez le format de l'adresse e-mail.",
@@ -33,6 +36,9 @@
       live:"LIVE",
       preview:"PREVIEW",
       turnstileMissing:"Anti-spam protection has not been configured yet.",
+      turnstileLoadError:"Anti-spam verification could not load. Reload the page or retry with content blockers disabled.",
+      turnstileExpired:"Anti-spam verification expired. Please complete it again.",
+      turnstileError:"Anti-spam verification encountered an error. Please try again.",
       turnstileWaiting:"Please complete the anti-spam check before publishing.",
       validation:"Check the required fields, public posting agreement and email notification consent.",
       emailInvalid:"Please check the email address format.",
@@ -207,7 +213,13 @@
   }
   const formSubmit = form?.querySelector('[type="submit"]');
   const antiSpamBox = document.getElementById("turnstile-container");
+  const antiSpamStatus = document.getElementById("turnstileStatus");
   const siteKey = String(config.turnstileSiteKey || "").trim();
+  const setTurnstileStatus = message => {
+    if (!antiSpamStatus) return;
+    antiSpamStatus.textContent = message || "";
+    antiSpamStatus.hidden = !message;
+  };
   let turnstileToken = "";
   let turnstileWidget = null;
   if (!siteKey) {
@@ -219,14 +231,27 @@
     script.async = true;
     script.defer = true;
     script.onload = () => {
-      if (!window.turnstile || !antiSpamBox) return;
-      turnstileWidget = window.turnstile.render(antiSpamBox, {
-        sitekey:siteKey,
-        action:"forum_question",
-        callback:(token)=>{ turnstileToken = token; if(formSubmit) formSubmit.disabled=false; },
-        "expired-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; },
-        "error-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; }
-      });
+      if (!window.turnstile || !antiSpamBox) {
+        setTurnstileStatus(msg("turnstileLoadError"));
+        if (formSubmit) formSubmit.disabled = true;
+        return;
+      }
+      try {
+        turnstileWidget = window.turnstile.render(antiSpamBox, {
+          sitekey:siteKey,
+          action:"forum_question",
+          callback:(token)=>{ turnstileToken = token; setTurnstileStatus(""); if(formSubmit) formSubmit.disabled=false; },
+          "expired-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; setTurnstileStatus(msg("turnstileExpired")); },
+          "error-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; setTurnstileStatus(msg("turnstileError")); }
+        });
+      } catch {
+        setTurnstileStatus(msg("turnstileLoadError"));
+        if (formSubmit) formSubmit.disabled = true;
+      }
+    };
+    script.onerror = () => {
+      setTurnstileStatus(msg("turnstileLoadError"));
+      if (formSubmit) formSubmit.disabled = true;
     };
     document.head.append(script);
     if (formSubmit) formSubmit.disabled = true;
