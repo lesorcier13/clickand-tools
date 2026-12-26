@@ -15,6 +15,9 @@
 - [x] Consentement distinct et facultatif pour la notification e-mail.
 - [x] Honeypot ajouté au formulaire et masqué visuellement.
 - [x] Authentification documentée avec jeton Bearer temporaire, hashé en base.
+- [x] File de notifications avec réservation atomique, tentatives limitées et récupération des traitements interrompus après 15 minutes.
+- [x] Configuration Worker de départ avec journaux d'observabilité persistants désactivés.
+- [x] Guide de configuration imposant la création D1 avec juridiction `eu`.
 
 ## À réaliser dans la branche de prévisualisation
 
@@ -33,7 +36,7 @@
 - [ ] Tester les routes HTTP sur un environnement Worker de développement avec D1.
 - [ ] Tester le chiffrement/déchiffrement AES-GCM dans l'environnement Worker.
 - [ ] Tester Turnstile sur un domaine réel.
-- [ ] Tester les notifications Brevo et leur reprise en cas d'échec.
+- [ ] Tester les notifications Brevo et leur reprise en cas d'échec, y compris le scénario de reprise pouvant produire un doublon si Brevo a accepté l'e-mail avant une interruption.
 - [ ] Effectuer les essais de sécurité et d'affichage dans un navigateur sur mobile/ordinateur.
 
 ## Configuration à effectuer avec le propriétaire des comptes
