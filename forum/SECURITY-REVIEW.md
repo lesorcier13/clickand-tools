@@ -1,0 +1,123 @@
+# Revue de sécurité — forum Click&Team
+
+> Revue du code de la branche preview/forum-backend-corrections et des essais CI disponibles au 26 décembre 2026. Cette revue ne certifie pas l'environnement Cloudflare réel et ne constitue pas un audit d'intrusion externe. La production n'a pas été modifiée.
+
+## 1. Résumé exécutif
+
+Le socle technique est cohérent pour une prévisualisation contrôlée :
+- accès administrateur par session Bearer, avec jeton aléatoire conservé en mémoire et seul hash SHA-256 en D1 ;
+- limitation des tentatives de connexion et des publications ;
+- contrôle CORS exact et vérification de l'origine pour les mutations ;
+- Turnstile vérifié côté serveur, honeypot, limites de taille ;
+- adresse e-mail chiffrée avec AES-256-GCM et associée au public_id du sujet ;
+- séparation des données publiques et privées ;
+- file de notification avec tentatives limitées ;
+- affichage des textes visiteurs comme texte brut ;
+- journaux persistants Worker désactivés dans la configuration Preview.
+
+La CI GitHub a validé 27 tests automatisés, tous réussis, et un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
+
+## 2. Contrôles vérifiés
+
+| Contrôle | État observé |
+|---|---|
+| CORS exact | Testé ; origines non autorisées refusées |
+| Mutations sans origine approuvée | Refusées |
+| Route admin sans Bearer | HTTP 401 testé |
+| Mauvais mot de passe | Refusé, aucune session créée |
+| Session | Jeton aléatoire ; seul SHA-256 stocké en D1 |
+| Révocation à la déconnexion | Testée |
+| Session expirée | Refusée en test |
+| Limitation des connexions admin | 6 tentatives par fenêtre de 15 minutes ; testée |
+| Limitation des publications | HTTP 429 testé |
+| Turnstile | Hôte et action vérifiés côté Worker ; refus des jetons absents et hôtes non autorisés testé |
+| Honeypot | Testé |
+| Consentement publication publique | Booléen exigé côté Worker ; contournement direct corrigé |
+| Consentement notification | Adresse fournie sans consentement refusée côté Worker |
+| Données privées API | E-mail absent des réponses publiques/admin ; testé |
+| AES-GCM | Chiffrement, déchiffrement, altération et liaison AAD public_id testés |
+| Rotation AES v1/v2 | Code et tests de rotation progressive présents |
+| Notification Brevo | Échec temporaire remis en file et cinquième échec terminal testés |
+| Suppression en cascade | Migration SQLite testée pour contacts, réponses et travaux de notification |
+| XSS | Les clients n'utilisent pas innerHTML, outerHTML, insertAdjacentHTML, document.write, eval ou new Function ; garde-fou CI |
+| En-têtes HTTP | En-têtes de sécurité et CSP report-only configurés pour Preview ; vérification navigateur encore requise |
+
+## 3. Points à risque avant Production
+
+### Élevé — hachage du mot de passe administrateur
+Le Worker utilise PBKDF2-HMAC-SHA256 à 100 000 itérations. C'est inférieur à la recommandation OWASP de 600 000 itérations pour PBKDF2-HMAC-SHA256. Le test historique à 210 000 itérations provoquait une erreur WebCrypto dans le runtime Workers utilisé. Augmenter le coût sans mesurer le temps CPU sur le vrai plan Cloudflare pourrait rendre la connexion indisponible.
+
+Décision recommandée avant Production :
+- évaluer Cloudflare Access avec MFA ou un modèle d'accès administrateur protégé supplémentaire ;
+- mesurer les alternatives KDF dans le vrai runtime et sur le vrai plan ;
+- ne modifier le hash actuel qu'après validation du coût et plan de migration.
+
+Argon2 n'est pas disponible comme API native dans Workers selon la documentation Node.js compatibility consultée ; une implémentation WASM devrait être mesurée dans les limites CPU/mémoire du plan.
+
+### Élevé — paramètres et secrets d'administration
+ADMIN_NOTIFICATION_EMAIL est encore une variable runtime en clair dans wrangler.preview.toml, fichier présent dans un dépôt public. L'adresse est déjà utilisée publiquement comme contact du site, mais elle ne devrait pas être répétée dans une configuration technique versionnée. La déplacer vers un secret Worker avant Production.
+
+Les secrets Preview ne doivent jamais être réutilisés en Production. Le mot de passe/hash administrateur, la clé HMAC, la clé AES-GCM, le secret Turnstile et la clé Brevo doivent être propres à chaque environnement.
+
+### Élevé — confidentialité et conservation
+Les sujets et réponses publics restent stockés jusqu'à suppression par l'administration. L'adresse e-mail chiffrée reste stockée tant que le sujet existe ; aucune expiration automatique de la table private_contacts n'est actuellement appliquée. Il faut définir une durée de conservation et l'implémenter avant de l'annoncer dans la politique.
+
+Le retrait du consentement e-mail et la suppression de l'adresse privée indépendamment de la discussion ne disposent pas encore d'une route publique dédiée. La suppression d'un sujet supprime en cascade les données privées liées.
+
+L'accord de publication publique est désormais obligatoire côté Worker, mais son horodatage et la version exacte du texte accepté ne sont pas stockés séparément. Évaluer une migration D1 de preuve de consentement si le fondement juridique choisi l'exige.
+
+### Moyen — rotation des clés
+Le code prend en charge les versions v1/v2 et le Cron ré-encrypte jusqu'à dix contacts par exécution. Le Preview est encore en version 1 : le secret EMAIL_ENCRYPTION_KEY_V2 n'a pas été créé et la variable active n'a pas été passée à 2. La rotation n'est donc pas encore exécutée.
+
+Conserver la v1 jusqu'à ce qu'une requête D1 confirme qu'aucun contact ne l'utilise plus. La clé Production devra faire l'objet d'une rotation indépendante.
+
+### Moyen — notification au moins une fois
+Le traitement est de type at-least-once. Si Brevo accepte un message mais que le Worker s'arrête avant l'enregistrement de l'état sent dans D1, la reprise peut produire un doublon. Les erreurs temporaires sont retentées jusqu'à cinq fois ; la cinquième tentative devient failed. Les échecs sont purgés après 90 jours.
+
+Prévoir une idempotence plus forte ou documenter clairement le risque de doublon et une procédure de surveillance.
+
+### Moyen — en-têtes CSP
+Le forum Preview dispose d'une Content-Security-Policy-Report-Only qui autorise les ressources nécessaires connues (Worker Preview, Turnstile, Google Fonts). Elle ne bloque pas encore les ressources ; il faut vérifier les violations dans un navigateur avant d'envisager une CSP appliquée. La configuration Production devra utiliser l'origine Worker de Production, pas celle du Preview.
+
+## 4. Données et architecture
+
+- Les questions et réponses sont publiques immédiatement après validation.
+- L'auteur public est toujours « Visiteur ».
+- Les adresses facultatives sont conservées dans private_contacts et chiffrées avant écriture.
+- L'API publique et l'administration ne reçoivent qu'un booléen indiquant si une notification est activée.
+- Le texte est rendu via textContent et éléments DOM, pas par injection HTML.
+- L'adresse IP brute n'est pas écrite dans la base par le code applicatif ; une empreinte HMAC sert aux limites de fréquence. Cloudflare/Turnstile traitent néanmoins des signaux techniques selon leurs politiques.
+- Les sessions expirent après huit heures ; rate_limits et sessions expirées sont nettoyés par le Cron.
+- Les travaux sent/failed sont supprimés après 90 jours.
+- Les listes publiques sont limitées à 30 sujets par page ; l'interface ne charge actuellement que la première page.
+- L'administration charge au maximum 100 sujets.
+
+## 5. Éléments non vérifiés dans les comptes / navigateurs
+
+- Juridiction exacte de la D1 de Production.
+- Présence réelle des secrets et bindings attendus sur le Worker Production.
+- Vérification des headers effectivement servis par Cloudflare Pages Preview.
+- Violations CSP dans la console navigateur après déploiement.
+- Test mobile réel et audit d'accessibilité.
+- D1 distante Preview : suppressions en cascade (SQLite CI validée, D1 Cloudflare distante non encore vérifiée).
+- Reprise Brevo en cas d'interruption exactement après acceptation fournisseur et avant l'écriture du statut envoyé.
+- Rotation réelle de clé en Preview puis Production.
+- Configuration effective de GoatCounter et choix juridique sur les cookies/traceurs.
+
+## 6. Dépôt public et recherche de secrets
+
+Le dépôt GitHub est public. Des recherches ciblées sur des noms/empreintes de clés usuelles (BREVO_API_KEY, TURNSTILE_SECRET, EMAIL_ENCRYPTION_KEY, clés privées PEM, préfixes API courants) n'ont renvoyé aucune correspondance. Ces recherches GitHub indiquaient cependant des résultats incomplets ; elles ne remplacent pas un scan secret complet de l'historique Git. L'adresse d'expédition/notification présente dans wrangler.preview.toml est une donnée de contact en clair, à déplacer hors du fichier technique.
+
+## 7. Feu vert Production
+
+**Pas de feu vert pour l'instant.** Les tests de code sont bons, mais il reste :
+1. la décision de renforcement de l'authentification administrateur ;
+2. le secret ADMIN_NOTIFICATION_EMAIL ;
+3. l'exécution et vérification de la rotation v2 ;
+4. l'achèvement des mentions légales et de la politique ;
+5. les durées, preuves et procédures de retrait/effacement ;
+6. la vérification des ressources réelles Cloudflare et Brevo Production ;
+7. les tests navigateur/mobile/accessibilité ;
+8. la revue sélective de chaque fichier destiné au site principal.
+
+Aucune modification de main, du Worker Production ou de la D1 Production n'a été effectuée dans cette revue.
