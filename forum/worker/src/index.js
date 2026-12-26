@@ -525,7 +525,7 @@ async function processPendingNotifications(env) {
           '</p><p><a href="' + escapeHtml(link) + '">Voir la discussion</a></p>';
       } else {
         const contact = await env.DB.prepare(
-          "SELECT email_ciphertext AS emailCiphertext, email_iv AS emailIv FROM private_contacts " +
+          "SELECT email_ciphertext, email_iv FROM private_contacts " +
           "WHERE topic_id = ? AND notification_consent = 1"
         ).bind(job.topic_id).first();
         if (!contact) {
