@@ -1,6 +1,6 @@
 # API — contrat préparatoire
 
-> Ce document décrit les routes prévues. Elles ne sont pas encore implémentées ni accessibles publiquement.
+> Les routes Worker sont présentes dans le code source, mais restent non déployées tant que le compte Cloudflare, la base D1 et les secrets ne sont pas configurés.
 
 Base path prévu : `/api`.
 
@@ -10,7 +10,7 @@ Base path prévu : `/api`.
 
 Retourne une liste paginée des seuls sujets `published`.
 
-Champs publics : identifiant public opaque, outil concerné, titre, date de création, date de mise à jour et nombre de réponses. Aucun e-mail, identifiant interne ou champ d'administration n'est renvoyé.
+Champs publics : identifiant public opaque, outil concerné, catégorie, titre, date de création, date de mise à jour et nombre de réponses. Aucun e-mail, identifiant interne ou champ d'administration n'est renvoyé.
 
 ### `GET /topics/:publicId`
 
@@ -20,7 +20,9 @@ Retourne le sujet public et ses réponses officielles. L'identifiant public est 
 
 Crée une question publique après validation serveur.
 
-Champs attendus : outil, titre, question, jeton Turnstile, e-mail facultatif et consentement de notification associé.
+Champs attendus : outil, catégorie, titre, question, jeton Turnstile, champ anti-robot caché, e-mail facultatif et booléen `emailNotificationConsent`.
+
+La case de consentement e-mail est indépendante de l'accord de publication publique. Si une adresse est fournie, le consentement e-mail doit être vrai ; si l'adresse est vide, le consentement doit être faux.
 
 Contrôles prévus :
 - limites de taille et validation des champs côté serveur ;
@@ -33,7 +35,7 @@ Contrôles prévus :
 
 ## Routes d'administration
 
-Toutes les routes ci-dessous nécessitent une session administrateur valide, portée par un cookie `HttpOnly; Secure; SameSite=Strict`. Le jeton de session est aléatoire, limité dans le temps et stocké sous forme de hash côté serveur.
+Toutes les routes ci-dessous nécessitent un jeton de session dans l'en-tête `Authorization: Bearer <token>`. Le jeton est aléatoire, limité à huit heures, conservé en mémoire dans le navigateur et stocké sous forme de hash côté serveur. Il n'est jamais enregistré dans `localStorage` ni dans `sessionStorage`.
 
 - `POST /admin/session` — authentification.
 - `DELETE /admin/session` — fermeture de session.
