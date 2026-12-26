@@ -1,0 +1,19 @@
+
+/* Secure admin entry and conversation layout. */
+.admin-login-panel{width:min(560px,calc(100% - 32px));margin:clamp(35px,8vh,90px) auto 80px}
+.admin-login-card{padding:clamp(22px,4vw,36px);border:1px solid #29405d;border-radius:13px;background:#102037;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.admin-login-card h1{margin:0;color:#f1f5f9;font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.7px}
+.admin-login-card>p{margin:12px 0 24px;color:#a8b8cb;font:11px/1.7 var(--mono)}
+.admin-login-form{display:grid;gap:12px}
+.admin-login-form label{color:#d7e0eb;font:10px var(--mono)}
+.admin-login-form input{width:100%;min-width:0;border:1px solid #40536d;border-radius:7px;padding:13px;background:#0b1526;color:#f8fafc;font-size:13px}
+.admin-login-form .admin-button{width:100%;min-height:46px}
+.admin-login-notice{margin:0;padding:11px;border:1px solid #40536d;border-radius:7px;background:#14253b;color:#a8b8cb;font:10px/1.6 var(--mono);overflow-wrap:anywhere}
+.admin-login-notice.is-error,.admin-settings-error{border-color:#8f4b4b!important;color:#fecaca!important}
+.admin-conversation{display:grid;gap:12px;margin-top:16px}
+.admin-answer{border-left:3px solid var(--orange);background:#172a42}
+.admin-detail-meta{overflow-wrap:anywhere}
+.admin-topic-state.is-hidden{background:#3e344a;color:#d9c7f1}
+.admin-email-state{overflow-wrap:anywhere}
+.admin-email-state span{min-width:0}
+.admin-topic-button strong{overflow-wrap:anywhere}
