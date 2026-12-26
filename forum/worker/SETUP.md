@@ -1,135 +1,125 @@
-# Mise en place du forum Click&Team — guide de configuration
+# Configuration et exploitation du forum Click&Team
 
-> Guide de préparation uniquement. Aucun service Cloudflare ou Brevo n'est connecté et rien n'est déployé. Ne partagez jamais les secrets dans une conversation ni dans GitHub.
+> État actuel : l'environnement de prévisualisation est déployé et relié à Cloudflare Pages, Workers, D1, Turnstile et Brevo. La production reste séparée et ne doit pas être modifiée pendant les tests.
 
-## 1. Prérequis
+## 1. Environnements
 
-- Un compte Cloudflare avec Workers, D1 et Turnstile.
-- Un compte Brevo avec l'accès aux e-mails transactionnels.
-- Node.js et npm installés sur le PC.
-- L'accès au dépôt GitHub et à la branche de prévisualisation.
+| Élément | Prévisualisation | Production |
+|---|---|---|
+| Pages | https://clickteam-preview.pages.dev | https://lesorcier13.github.io/clickand-tools/ |
+| Worker | clickteam-forum-api-preview | clickteam-forum-api |
+| Configuration Wrangler | wrangler.preview.toml | wrangler.toml |
+| D1 | clickteam-forum-preview | clickteam-forum |
+| Branche Git | preview/forum-backend-corrections | main |
 
-## 2. Créer la base D1 avec juridiction UE
+Règle absolue : les commandes npm par défaut de ce dossier ciblent maintenant la prévisualisation. Ne retirez pas l'option --config wrangler.preview.toml. Les fichiers et identifiants de production ne doivent être utilisés qu'après autorisation explicite de mise en production.
 
-Depuis le dossier `forum/worker`, lancer :
+## 2. Prérequis locaux
 
-```powershell
-npm install
-npx wrangler login
-npx wrangler d1 create clickteam-forum --jurisdiction eu
-```
+- Node.js et npm.
+- Accès au dépôt GitHub et à la branche preview/forum-backend-corrections.
+- Compte Cloudflare connecté à Wrangler pour les opérations locales sur le Worker Preview.
 
-**Important :** le choix de juridiction d'une base D1 est fait à la création et ne peut pas être ajouté ou changé après coup. Ne créez pas cette base sans l'option `--jurisdiction eu`. Cloudflare précise que cette restriction porte sur la base D1 elle-même ; elle ne garantit pas que tous les traitements du Worker ou les signaux techniques Cloudflare restent dans l'UE.
+Depuis le dossier forum/worker :
 
-Copier le `database_id` renvoyé par Wrangler dans le fichier local `wrangler.toml`, à partir de `wrangler.example.toml`. Le fichier `wrangler.toml` est ignoré par Git et ne doit pas être ajouté au dépôt.
+    npm install
+    npx wrangler login
+    npm run check
 
-## 3. Appliquer la migration
+La commande npm run check vérifie la syntaxe du Worker, des clients JavaScript public/administration et des scripts Node. Elle ne remplace pas une suite de tests d'intégration ou de sécurité.
 
-Une fois le `database_id` renseigné dans `wrangler.toml`, lancer :
+## 3. Commandes sûres pour la prévisualisation
 
-```powershell
-npx wrangler d1 migrations apply clickteam-forum --remote
-```
+Toujours depuis forum/worker :
 
-La commande doit indiquer que la migration initiale a été appliquée. En cas d'erreur, ne tentez pas de modifier une base déjà créée au hasard : conserver le message d'erreur et vérifier la configuration avant de recommencer.
+    npm run dev
+    npm run check
+    npm run deploy
 
-## 4. Générer localement les secrets du Worker
+Pour appliquer les migrations à la base de prévisualisation :
 
-Générer les deux clés aléatoires :
+    npm run d1:apply
 
-```powershell
-node scripts/create-secrets.mjs
-```
+La base Preview a déjà reçu la migration initiale. Ne relancez pas une migration ou ne modifiez pas le schéma sans avoir vérifié le fichier de migration et le résultat attendu.
 
-La commande affiche `RATE_LIMIT_SECRET` et `EMAIL_ENCRYPTION_KEY`. Ces valeurs sont des secrets : les copier directement dans les invites Wrangler ci-dessous, ne pas les envoyer dans ChatGPT et ne pas les enregistrer dans des fichiers suivis par Git.
+Les commandes sont définies dans package.json et utilisent explicitement wrangler.preview.toml. La configuration Preview référence exclusivement :
+- Worker clickteam-forum-api-preview ;
+- base D1 clickteam-forum-preview ;
+- origine Pages https://clickteam-preview.pages.dev ;
+- Cron */5 * * * *.
 
-```powershell
-npx wrangler secret put RATE_LIMIT_SECRET
-npx wrangler secret put EMAIL_ENCRYPTION_KEY
-```
+## 4. Secrets et variables Preview
 
-Créer le mot de passe administrateur. Dans PowerShell :
+Les valeurs secrètes se règlent directement dans Cloudflare → Worker clickteam-forum-api-preview → Settings → Variables and Secrets. Ne placez aucune valeur secrète dans GitHub, les fichiers Wrangler, les pages HTML/JS ou les captures.
 
-```powershell
-$env:CLICKTEAM_ADMIN_PASSWORD = Read-Host "Mot de passe administrateur (14 caractères minimum)"
-node scripts/create-admin-hash.mjs
-Remove-Item Env:CLICKTEAM_ADMIN_PASSWORD
-```
+Secrets nécessaires :
+- ADMIN_PASSWORD_HASH : hash PBKDF2 du mot de passe administrateur ;
+- RATE_LIMIT_SECRET : clé HMAC aléatoire ;
+- EMAIL_ENCRYPTION_KEY : clé AES-GCM aléatoire de 32 octets ;
+- TURNSTILE_SECRET : clé secrète Turnstile ;
+- BREVO_API_KEY : clé API Brevo à portée limitée à l'e-mail transactionnel.
 
-Copier le hash affiché, puis lancer :
+Variables Preview actuellement configurées :
+- CORS_ORIGIN : origine exacte de Pages Preview ;
+- PUBLIC_SITE_URL : URL publique de Pages Preview ;
+- FROM_NAME : nom d'expéditeur ;
+- FROM_EMAIL : adresse d'expéditeur vérifiée chez Brevo ;
+- ADMIN_NOTIFICATION_EMAIL : boîte de réception des alertes administrateur.
 
-```powershell
-npx wrangler secret put ADMIN_PASSWORD_HASH
-```
+Point de confidentialité à traiter avant production : l'adresse ADMIN_NOTIFICATION_EMAIL est actuellement une variable non chiffrée dans la configuration Preview. Prévoir de la stocker comme secret Worker et de retirer toute valeur privée des fichiers suivis par Git.
 
-Le mot de passe en clair n'est ni enregistré dans le dépôt ni transmis au Worker. Le Worker ne reçoit que le hash PBKDF2 configuré comme secret.
+## 5. Générer localement les clés et le hash administrateur
 
-## 5. Déployer le Worker de développement
+Pour générer les clés aléatoires :
 
-Après avoir renseigné le `database_id` local et appliqué la migration, déployer le Worker de développement :
+    node scripts/create-secrets.mjs
 
-```powershell
-npx wrangler deploy
-```
+Copiez les valeurs directement dans les champs Secret de Cloudflare pour le Worker Preview. Ne les envoyez jamais dans une conversation.
 
-Cette opération crée le Worker Cloudflare ; elle ne publie pas les pages GitHub Pages et ne modifie pas la branche `main`. Tant que les secrets ne sont pas configurés, les fonctions qui en dépendent restent indisponibles.
+Pour générer le hash du mot de passe, PowerShell peut lancer le script Node comme suit :
 
-## 6. Configurer Turnstile
+    $env:CLICKTEAM_ADMIN_PASSWORD = Read-Host "Mot de passe administrateur (14 caractères minimum)"
+    node scripts/create-admin-hash.mjs
+    Remove-Item Env:CLICKTEAM_ADMIN_PASSWORD
 
-Dans Cloudflare, créer un widget Turnstile qui autorise le domaine :
+Copiez le hash affiché et remplacez uniquement le secret ADMIN_PASSWORD_HASH du Worker Preview. Ne partagez ni le mot de passe ni le hash. Le paramètre PBKDF2 actuel est de 100 000 itérations ; il doit rester synchronisé avec le vérificateur Worker et fait l'objet d'une recommandation de renforcement dans l'audit sécurité.
 
-`lesorcier13.github.io`
+## 6. Turnstile
 
-- Copier la clé publique (*site key*) dans le fichier public `forum/config.js`, dans `turnstileSiteKey`.
-- Enregistrer la clé secrète (*secret key*) dans le Worker :
+La clé publique (site key) est dans forum/config.js. Elle n'est pas secrète. Le secret Turnstile est uniquement dans les secrets du Worker. Le widget actuel autorise les hôtes Preview et GitHub Pages de production ; la validation serveur vérifie le hostname et l'action forum_question.
 
-```powershell
-npx wrangler secret put TURNSTILE_SECRET
-```
+Les expirations et erreurs de jeton désactivent maintenant le bouton de publication jusqu'à une nouvelle validation.
 
-La clé publique peut être présente dans le JavaScript du site. La clé secrète reste uniquement dans les secrets du Worker. La validation serveur Siteverify est obligatoire.
+## 7. Notifications Brevo
 
-## 7. Configurer Brevo
+Le Worker utilise l'API REST transactionnelle de Brevo. Il n'utilise pas de clé SMTP. La clé API Preview est limitée aux e-mails transactionnels et possède une échéance courte ; vérifier sa date d'expiration avant de refaire des essais.
 
-Dans Brevo, vérifier une adresse d'expédition. L'authentification du domaine avec SPF/DKIM est recommandée pour la délivrabilité. Créer ou récupérer une clé API transactionnelle.
+Le traitement des notifications est lancé par un Cron Preview toutes les cinq minutes. Les notifications administrateur et visiteur ont été testées avec succès sur la prévisualisation. Les e-mails de test doivent être supprimés de D1 à la fin de l'audit.
 
-Configurer ensuite les secrets :
+Le mécanisme de file d'attente retente les envois échoués jusqu'à cinq fois. Il est de type at least once : si Brevo accepte un message mais que le Worker s'arrête avant d'enregistrer l'état envoyé dans D1, une nouvelle tentative peut produire un doublon. Ce cas doit rester documenté et faire l'objet d'un test contrôlé.
 
-```powershell
-npx wrangler secret put BREVO_API_KEY
-npx wrangler secret put ADMIN_NOTIFICATION_EMAIL
-npx wrangler secret put FROM_EMAIL
-```
+Délivrabilité : l'expéditeur Gmail est vérifié dans Brevo, mais DKIM/DMARC présentent des avertissements. Avant l'ouverture publique, privilégier une adresse sur un domaine contrôlé et authentifier ce domaine (SPF/DKIM/DMARC).
 
-La valeur `ADMIN_NOTIFICATION_EMAIL` reçoit les alertes de nouvelle question. `FROM_EMAIL` est l'adresse d'expédition vérifiée chez Brevo. Les clés API et adresses privées ne doivent pas être placées dans le JavaScript public.
+## 8. Vérifications avant toute évolution
 
-## 8. Configurer l'URL publique du Worker
+- Vérifier le nom du Worker et le fichier Wrangler avant une commande.
+- Garder les journaux d'observabilité persistants désactivés, sauf décision documentée.
+- Ne pas afficher, transmettre ou journaliser l'adresse e-mail en clair.
+- Garder les textes visiteurs rendus comme texte brut.
+- Vérifier les autorisations Bearer sur chaque route d'administration.
+- Tester la création, la réponse, le masquage, le rétablissement, la suppression et les notifications.
+- Vérifier les versions mobiles dans un vrai navigateur/téléphone.
+- Ne jamais inclure les données de test ou secrets dans les captures ou documents publics.
 
-Après le premier déploiement de développement, copier l'origine du Worker (sans `/api` et sans barre oblique finale) dans `apiBaseUrl` du fichier `forum/config.js`.
+## 9. Conditions de mise en production
 
-Le site statique utilise l'origine :
+La mise en production fera l'objet d'une procédure distincte et d'un plan de retour arrière. Avant toute intervention :
+1. finaliser les mentions légales et la politique de confidentialité ;
+2. définir les durées de conservation des sujets et adresses ;
+3. renforcer et valider la méthode de hachage du mot de passe ;
+4. sécuriser l'expéditeur Brevo avec un domaine authentifié ;
+5. réaliser les tests de sécurité, d'accessibilité et mobile ;
+6. examiner les changements du site et du forum fichier par fichier ;
+7. obtenir l'accord explicite du propriétaire avant toute modification de main, du Worker réel ou de la D1 de production.
 
-`https://lesorcier13.github.io`
-
-Cette valeur correspond à `CORS_ORIGIN` dans le fichier Wrangler. Ne pas utiliser `*` pour CORS.
-
-## 9. Développement et tests — pas de mise en service publique
-
-- Vérifier le code : `npm run check`.
-- Démarrer l'environnement de développement : `npx wrangler dev`.
-- Tester `GET /api/health`, les pré-vols CORS et les routes publiques/administrateur.
-- Tester la création d'une question sans e-mail puis avec e-mail et consentement.
-- Tester une réponse, une notification Brevo, le masquage, le rétablissement et la suppression.
-- Vérifier qu'aucune réponse API, capture ou log ne contient l'adresse e-mail.
-- Tester les longues questions, les longues chaînes sans espaces et les écrans mobiles.
-- Garder le Worker de test distinct du service destiné à l'ouverture publique.
-
-Le fichier Wrangler fourni désactive les journaux d'observabilité persistants. Toute modification de cette option doit être prise en compte dans la politique de confidentialité et dans les vérifications avant ouverture.
-
-## 10. Garde-fous
-
-- Ne jamais ajouter de secret dans GitHub.
-- Ne jamais saisir de secret dans une conversation ChatGPT.
-- Ne pas créer D1 sans `--jurisdiction eu`.
-- Ne pas déployer sur le site public ni modifier `main` sans autorisation explicite.
-- L'ouverture publique attend la validation du responsable de traitement, des mentions légales, des durées de conservation, de la politique de confidentialité et des tests réels.
+La prévisualisation reste l'environnement de référence pour les prochaines évolutions.
