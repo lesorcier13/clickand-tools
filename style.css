@@ -400,3 +400,6 @@ button:focus-visible {
   .engagement-grid { grid-template-columns: 1fr; }
   .engagement-card { min-height: 240px; }
 }
+
+.engagement-action { text-decoration: none; transition: background .18s, transform .18s; }
+a.engagement-action:hover { background: #ea580c; transform: translateY(-1px); }
