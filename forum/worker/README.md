@@ -1,65 +1,72 @@
 # Cloudflare Worker — Click&Team Q&A
 
-Preparatory implementation. This project is not deployed and contains no production secrets.
+## Current deployment state
 
-## Required bindings and secrets
+The isolated preview environment is deployed and has been functionally tested. The production Worker and D1 remain separate and must not be changed without explicit approval.
 
-- D1 binding DB, created from migrations/0001_initial.sql.
-- CORS_ORIGIN: exact browser origin, currently https://lesorcier13.github.io.
-- PUBLIC_SITE_URL: https://lesorcier13.github.io/clickand-tools/.
-- ADMIN_PASSWORD_HASH: PBKDF2-SHA256 hash generated locally with scripts/create-admin-hash.mjs.
-- RATE_LIMIT_SECRET: independent random secret, at least 32 random bytes, hex encoded.
-- EMAIL_ENCRYPTION_KEY: 32 random bytes, hex encoded; AES-256-GCM key for optional visitor e-mails.
-- TURNSTILE_SECRET: Cloudflare Turnstile server secret.
-- BREVO_API_KEY: Brevo transactional API key.
-- ADMIN_NOTIFICATION_EMAIL: private inbox receiving new-question notices.
-- FROM_EMAIL: verified sender address in Brevo.
-- Optional FROM_NAME: defaults to Click&Team.
+| Resource | Preview | Production |
+|---|---|---|
+| Worker | clickteam-forum-api-preview | clickteam-forum-api |
+| D1 database | clickteam-forum-preview | clickteam-forum |
+| Wrangler file | wrangler.preview.toml | wrangler.toml |
+| Pages origin | https://clickteam-preview.pages.dev | https://lesorcier13.github.io |
 
-Do not put secrets in Wrangler vars, repository files, browser JavaScript, or screenshots. Use Wrangler secrets.
+## Preview bindings and configuration
 
-## Authentication
+- D1 binding DB points to clickteam-forum-preview.
+- CORS_ORIGIN is the exact Preview Pages origin.
+- PUBLIC_SITE_URL points to the Preview Pages site.
+- FROM_NAME, FROM_EMAIL and ADMIN_NOTIFICATION_EMAIL are runtime variables.
+- Cron Trigger runs every five minutes.
+- Persisted Worker Observability logs are disabled.
 
-The administrator submits the password over HTTPS. The Worker verifies the stored PBKDF2 hash and returns a random eight-hour bearer token. Only a SHA-256 hash of that token is stored in D1. The dashboard must keep the raw token in memory only, not localStorage or sessionStorage, and require a fresh login after a page refresh. Every admin API call uses the Authorization header. CORS is restricted to the exact GitHub Pages origin, and state-changing requests also check Origin.
+The Preview Worker secrets are stored in Cloudflare, not in this repository:
+- ADMIN_PASSWORD_HASH
+- RATE_LIMIT_SECRET
+- EMAIL_ENCRYPTION_KEY
+- TURNSTILE_SECRET
+- BREVO_API_KEY
 
-## Public publishing
+The administrator notification inbox is currently a normal runtime variable in Preview. Move it to a Worker secret before production and remove the private value from tracked configuration.
 
-The visitor question is public immediately after server-side validation. Turnstile is mandatory and validated with Siteverify; its token is single-use and expires after five minutes. A keyed HMAC fingerprint of the connecting IP is used only for rate limiting; this application does not store the raw IP. The optional e-mail is AES-256-GCM encrypted before storage and only used for reply notifications when explicit consent is supplied.
+## Safe local commands
 
-## Notifications
+Run commands from forum/worker. The default npm scripts explicitly use wrangler.preview.toml:
 
-The Worker writes notification jobs to D1. A five-minute Cron Trigger atomically claims each job so concurrent runs do not send the same pending job at once. A processing lock older than 15 minutes is recovered automatically. Failed sends are retried up to five times. This is an at-least-once delivery design: if Brevo accepts a message but the Worker stops before D1 records success, a retry can result in a duplicate email. The Worker sends through Brevo's transactional email endpoint. A valid verified sender must be configured first.
+- npm run check — syntax checks for Worker and front-end JavaScript.
+- npm run dev — local Wrangler development against Preview configuration.
+- npm run d1:apply — migration command targeting Preview D1.
+- npm run deploy — deploys only the Preview Worker.
 
-## Data location and observability
+Do not remove the --config wrangler.preview.toml option from the default scripts. Do not run wrangler.toml against production during development.
 
-Create the D1 database with the EU jurisdiction from the outset. Cloudflare documents that the jurisdiction restricts where the D1 database runs and stores data, and that this setting cannot be added or changed after database creation. It applies to the D1 database itself; it does not, by itself, guarantee that every Worker execution, edge request signal, or Cloudflare service log is processed in the EU.
+## Security model
 
-Use this command when creating the database:
+- Public questions are validated server-side, including Turnstile Siteverify, hostname/action, honeypot, length limits and per-IP rate limiting using a keyed HMAC fingerprint.
+- The raw client IP is not stored by this application in D1.
+- Visitor email addresses are optional, require a separate explicit notification consent and are encrypted with AES-GCM before being stored in private_contacts.
+- Public API responses and the admin dashboard never return the visitor's email address; the dashboard receives only a notification-enabled boolean.
+- Public question and reply content is rendered as text, not HTML.
+- Admin routes require a short-lived Bearer session. The raw token is held in browser memory only; D1 stores its SHA-256 hash.
+- CORS is restricted to the exact allowed origin, and mutation routes check Origin.
+- The Worker currently uses PBKDF2-HMAC-SHA256 with 100,000 iterations. This is below OWASP's current PBKDF2-HMAC-SHA256 recommendation; evaluate a stronger supported KDF or an alternative protected admin access model before production.
 
-```powershell
-npx wrangler d1 create clickteam-forum --jurisdiction eu
-```
+## Notification processing
 
-The example Wrangler configuration explicitly disables persisted Worker Observability logs. Keep application logs free of question text, email addresses, tokens, and IP addresses. The EU jurisdiction applies to the D1 database; it does not guarantee that all Cloudflare edge processing or service metadata is confined to the EU. Turnstile separately processes technical anti-bot signals under Cloudflare's Turnstile privacy terms.
+Notification jobs are written to D1. A five-minute Cron atomically claims jobs. Failed delivery is retried up to five times; stale processing jobs can be recovered after 15 minutes. This is an at-least-once design: a duplicate can occur if Brevo accepts a message but the Worker fails before marking the D1 job as sent.
 
-## Local development and deployment setup
+Both directions have been manually tested on Preview:
+1. new public question → administrator notification;
+2. administrator reply → visitor notification after explicit consent.
 
-1. Copy wrangler.example.toml to wrangler.toml.
-2. Create the D1 database with `--jurisdiction eu` as shown above; do not create it first with the default jurisdiction.
-3. Replace database_id with the identifier returned by Wrangler.
-4. Apply the migration with Wrangler: `npx wrangler d1 migrations apply clickteam-forum --remote`.
-5. Generate local random keys with `node scripts/create-secrets.mjs` and generate the admin password hash with `node scripts/create-admin-hash.mjs`.
-6. Add each value with `npx wrangler secret put SECRET_NAME`. Do not send secret values in chat or commit them.
-7. Configure the Turnstile widget for `lesorcier13.github.io` and use its public site key in `forum/config.js`; store its secret only in Worker secrets.
-8. Verify a Brevo sender and set the Brevo API key, admin notification address and sender address as Worker secrets.
-9. Deploy only to a private development Worker and set its public origin in `forum/config.js`.
+The visitor-email decryption query was corrected to return the exact email_ciphertext and email_iv column names expected by the decryptor.
 
-The public front-end origin and Worker API origin are different hosts. This API deliberately uses a narrow CORS allow-list and bearer sessions rather than third-party cookies. Do not enable wildcard CORS.
+## Remaining production requirements
 
-## Important limits
-
-- No account is created for visitors.
-- The API never returns a visitor e-mail, even to the administrator dashboard.
-- The dashboard only receives a boolean notification status.
-- E-mail retention, account deletion policy, legal wording, and final notification sender must be confirmed before public launch.
-- No production API endpoint or secret is committed in this repository.
+- Finalize legal notices and privacy information, including controller identity, purposes, legal bases, recipients, retention and deletion process.
+- Move the administrator notification email to a Worker secret.
+- Authenticate the sending domain with SPF/DKIM/DMARC; do not assume Gmail free-mail sender warnings are resolved.
+- Strengthen and benchmark admin password hashing.
+- Add automated integration/security tests and verify retry/duplicate scenarios.
+- Perform real mobile and accessibility checks.
+- Review every production-bound file change individually. Do not merge the entire preview branch into main without a file-by-file audit.
