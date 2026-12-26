@@ -1,11 +1,10 @@
 -- Click&Team Q&A forum — Cloudflare D1 initial schema
 -- Preparatory migration only. Not applied to a live database.
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS topics (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id       TEXT NOT NULL UNIQUE,
     tool_name       TEXT NOT NULL CHECK (length(tool_name) BETWEEN 1 AND 80),
+    category        TEXT NOT NULL CHECK (category IN ('installation', 'usage', 'compatibility', 'license', 'other')),
     title           TEXT NOT NULL CHECK (length(title) BETWEEN 5 AND 160),
     question_text   TEXT NOT NULL CHECK (length(question_text) BETWEEN 10 AND 12000),
     status          TEXT NOT NULL DEFAULT 'published'
