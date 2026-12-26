@@ -19,11 +19,13 @@ The isolated preview environment is deployed and has been functionally tested. T
 - FROM_NAME, FROM_EMAIL and ADMIN_NOTIFICATION_EMAIL are runtime variables.
 - Cron Trigger runs every five minutes.
 - Persisted Worker Observability logs are disabled.
+- EMAIL_ENCRYPTION_KEY_VERSION is currently 1.
 
 The Preview Worker secrets are stored in Cloudflare, not in this repository:
 - ADMIN_PASSWORD_HASH
 - RATE_LIMIT_SECRET
-- EMAIL_ENCRYPTION_KEY
+- EMAIL_ENCRYPTION_KEY (version 1)
+- EMAIL_ENCRYPTION_KEY_V2 (only when rotating to version 2)
 - TURNSTILE_SECRET
 - BREVO_API_KEY
 
@@ -49,7 +51,7 @@ Do not remove the --config wrangler.preview.toml option from the default scripts
 - Public question and reply content is rendered as text, not HTML.
 - Admin routes require a short-lived Bearer session. The raw token is held in browser memory only; D1 stores its SHA-256 hash.
 - CORS is restricted to the exact allowed origin, and mutation routes check Origin.
-- The Worker currently uses PBKDF2-HMAC-SHA256 with 100,000 iterations. This is below OWASP's current PBKDF2-HMAC-SHA256 recommendation; evaluate a stronger supported KDF or an alternative protected admin access model before production.
+- The Worker currently uses PBKDF2-HMAC-SHA256 with 100,000 iterations. This is below OWASP's current 600,000-iteration PBKDF2-HMAC-SHA256 recommendation. Do not raise it without measuring CPU time in the actual Workers plan. Cloudflare documents native node:crypto support at the current compatibility date but no native Argon2 support; the Free plan has a 10 ms CPU limit per request and 128 MB per isolate. Evaluate Cloudflare Access with MFA and/or a measured compatible KDF before production.
 
 ## Notification processing
 
@@ -59,7 +61,9 @@ Both directions have been manually tested on Preview:
 1. new public question → administrator notification;
 2. administrator reply → visitor notification after explicit consent.
 
-The visitor-email decryption query was corrected to return the exact email_ciphertext and email_iv column names expected by the decryptor.
+The visitor-email decryption query was corrected to return the exact email_ciphertext, email_iv and encryption_key_version fields expected by the decryptor.
+
+Email key rotation is now versioned: v1 uses EMAIL_ENCRYPTION_KEY; v2 uses EMAIL_ENCRYPTION_KEY_V2. The five-minute Cron re-encrypts up to ten older contacts per run once EMAIL_ENCRYPTION_KEY_VERSION is set to 2. Keep the v1 secret until D1 confirms that no version-1 contacts remain. See KEY-ROTATION.md. The Preview environment currently remains on version 1.
 
 ## Remaining production requirements
 
