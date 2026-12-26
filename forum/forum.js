@@ -1,5 +1,6 @@
 (() => {
   const page = document.body.dataset.page;
+  const liveForum = document.body.dataset.liveForum === "true";
   const translations = {
     fr: {
       backSite:"← Retour au site",publicKicker:"ESPACE D'ÉCHANGE CLICK&TEAM",publicTitle:"Questions & réponses",
@@ -134,7 +135,7 @@
       button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
     });
     try { sessionStorage.setItem("clickand-language", lang); } catch (_) {}
-    if (page === "public" && selectedTopic) renderPublicTopic(selectedTopic);
+    if (page === "public" && selectedTopic && !liveForum) renderPublicTopic(selectedTopic);
     if (page === "admin" && selectedAdminTopic) renderAdminTopic(selectedAdminTopic);
   }
 
@@ -163,12 +164,14 @@
     });
   }
 
-  document.querySelectorAll("#publicTopicList [data-topic]").forEach((button) => {
-    button.addEventListener("click", () => renderPublicTopic(button.dataset.topic));
-  });
+  if (!liveForum) {
+    document.querySelectorAll("#publicTopicList [data-topic]").forEach((button) => {
+      button.addEventListener("click", () => renderPublicTopic(button.dataset.topic));
+    });
+  }
 
   const questionForm = document.getElementById("publicQuestionForm");
-  if (questionForm) {
+  if (questionForm && !liveForum) {
     questionForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const notice = document.getElementById("publicFormNotice");
@@ -231,6 +234,6 @@
   }
 
   applyLanguage(currentLang);
-  if (page === "public") renderPublicTopic("pdf");
+  if (page === "public" && !liveForum) renderPublicTopic("pdf");
   if (page === "admin") renderAdminTopic("pdf");
 })();
