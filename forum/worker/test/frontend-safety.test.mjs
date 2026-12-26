@@ -57,3 +57,12 @@ test("Turnstile failures are visibly announced and block submission", () => {
   assert.match(publicClient, /turnstileStatus/);
   assert.match(publicHtml, /id="turnstileStatus"[^>]*role="status"/);
 });
+
+test("public question submit waits for Turnstile, publication consent and email consent", () => {
+  assert.match(publicClient, /const updateSubmitState = \(\) =>/);
+  assert.match(publicClient, /formSubmit\.disabled = !turnstileToken \|\| !fieldsValid/);
+  assert.match(publicClient, /submitFields\.publicConsent\?\.checked/);
+  assert.match(publicClient, /emailConsentValid/);
+  assert.match(publicClient, /field\?\.addEventListener\("change", updateSubmitState\)/);
+  assert.match(publicClient, /callback:\(token\)=>\{ turnstileToken = token; setTurnstileStatus\("\"); updateSubmitState\(\); \}/);
+});
