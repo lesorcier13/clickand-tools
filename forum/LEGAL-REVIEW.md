@@ -44,7 +44,7 @@ La personne qui détermine les finalités et les moyens du forum est normalement
 | Administration | hash du mot de passe comme secret Cloudflare, hash SHA-256 du jeton de session en D1, dates de session | protéger l'accès au tableau de bord | durée de session et procédure de rotation |
 | Mesure d'audience | données de navigation/événements selon GoatCounter | mesurer la fréquentation et certains clics | compte, configuration réelle, contrat et exemption éventuelle |
 
-Le consentement à la notification e-mail et l'accord de publication publique sont deux choix séparés. Le formulaire doit expliquer les conséquences de chaque choix et le Worker doit vérifier les deux côtés serveur.
+Le consentement à la notification e-mail et l'accord de publication publique sont deux choix séparés. Le formulaire explique les conséquences de chaque choix et le Worker exige maintenant les deux valeurs côté serveur. Le consentement e-mail est conservé sous forme de booléen dans private_contacts, avec un horodatage de création. En revanche, la preuve de l'accord de publication publique (date/heure et version du texte accepté) n'est pas encore conservée séparément dans D1. Si la base légale et le dispositif retenus nécessitent une preuve durable de cet accord, prévoir une migration D1 dédiée avant l'ouverture publique.
 
 ## 4. Fournisseurs et destinataires
 
