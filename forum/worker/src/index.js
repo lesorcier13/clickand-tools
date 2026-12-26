@@ -366,7 +366,7 @@ async function verifyPassword(password, encodedHash) {
     const parts = encodedHash.split("$");
     if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
     const iterations = Number(parts[1]);
-    if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 600000) return false;
+    if (!Number.isInteger(iterations) || iterations !== 100000) return false;
     let salt;
     let expected;
     try {
