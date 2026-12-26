@@ -127,7 +127,9 @@ async function readJson(request) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (!contentType.toLowerCase().includes("application/json") || contentLength > 20000) return null;
   try {
-    const body = await request.json();
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 20000) return null;
+    const body = JSON.parse(raw);
     return body && typeof body === "object" && !Array.isArray(body) ? body : null;
   } catch {
     return null;
@@ -206,7 +208,7 @@ async function verifyTurnstile(token, request, env, action) {
     const result = await response.json();
     const expectedHost = new URL(env.CORS_ORIGIN).hostname;
     return result.success === true && result.hostname === expectedHost
-      && (!result.action || result.action === action);
+      && result.action === action;
   } catch {
     return false;
   }
@@ -383,14 +385,18 @@ async function requireAdminSession(request, env) {
 
 async function listAdminTopics(request, env, url) {
   const status = url.searchParams.get("status") || "all";
-  const unanswered = status === "unanswered"
-    ? "AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.topic_id = t.id) " : "";
+  let statusClause = "t.status IN ('published', 'hidden')";
+  if (status === "unanswered") {
+    statusClause = "t.status = 'published' AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.topic_id = t.id)";
+  } else if (status === "hidden") {
+    statusClause = "t.status = 'hidden'";
+  }
   const result = await env.DB.prepare(
     "SELECT t.public_id AS publicId, t.tool_name AS toolName, t.category, t.title, " +
-    "t.created_at AS createdAt, t.updated_at AS updatedAt, " +
+    "t.status, t.created_at AS createdAt, t.updated_at AS updatedAt, " +
     "(SELECT COUNT(*) FROM replies r WHERE r.topic_id = t.id) AS replyCount, " +
     "EXISTS (SELECT 1 FROM private_contacts p WHERE p.topic_id = t.id AND p.notification_consent = 1) AS notificationEnabled " +
-    "FROM topics t WHERE t.status = 'published' " + unanswered +
+    "FROM topics t WHERE " + statusClause + " " +
     "ORDER BY t.created_at DESC LIMIT 100"
   ).all();
   return respond(request, env, { topics: result.results || [] }, 200);
