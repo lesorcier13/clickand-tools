@@ -25,7 +25,7 @@ test("version 1 encrypts and decrypts with its stored key version", async () => 
 
   assert.equal(encrypted.keyVersion, 1);
   assert.match(encrypted.iv, /^[A-Za-z0-9_-]+$/);
-  assert.equal((encrypted.iv.length * 3) % 4 === 0, false);
+  assert.equal(encrypted.iv.length, 16, "AES-GCM IV must encode exactly 12 bytes");
   assert.equal(
     await decryptEmail({
       email_ciphertext: encrypted.ciphertext,
