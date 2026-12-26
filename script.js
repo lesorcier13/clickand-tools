@@ -2,7 +2,7 @@
 (() => {
   const translations = {
     en: {
-      navProducts: "Products", navAbout: "About", skipToContent: "Skip to content",
+      navProducts: "Products", navExchange: "Let’s talk", navAbout: "About", skipToContent: "Skip to content",
       tagline: "Because every click is already an effort.",
       heroDescription: "Practical tools that automate repetitive tasks in your DWG workflow.",
       exploreTools: "Explore the tools",
@@ -59,7 +59,7 @@
       footerPrivacy: "Privacy & information"
     },
     fr: {
-      navProducts: "Produits", navAbout: "À propos", skipToContent: "Aller au contenu",
+      navProducts: "Produits", navExchange: "Échangeons", navAbout: "À propos", skipToContent: "Aller au contenu",
       tagline: "Parce que cliquer, c'est déjà un effort.",
       heroDescription: "Des outils pratiques pour automatiser les tâches répétitives de vos flux de travail DWG.",
       exploreTools: "Découvrir les outils",
