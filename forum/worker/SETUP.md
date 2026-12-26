@@ -55,7 +55,8 @@ Les valeurs secrètes se règlent directement dans Cloudflare → Worker clickte
 Secrets nécessaires :
 - ADMIN_PASSWORD_HASH : hash PBKDF2 du mot de passe administrateur ;
 - RATE_LIMIT_SECRET : clé HMAC aléatoire ;
-- EMAIL_ENCRYPTION_KEY : clé AES-GCM aléatoire de 32 octets ;
+- EMAIL_ENCRYPTION_KEY : clé AES-GCM v1, aléatoire de 32 octets ;
+- EMAIL_ENCRYPTION_KEY_V2 : nouvelle clé v2, ajoutée comme secret uniquement lors d'une rotation ;
 - TURNSTILE_SECRET : clé secrète Turnstile ;
 - BREVO_API_KEY : clé API Brevo à portée limitée à l'e-mail transactionnel.
 
@@ -65,6 +66,7 @@ Variables Preview actuellement configurées :
 - FROM_NAME : nom d'expéditeur ;
 - FROM_EMAIL : adresse d'expéditeur vérifiée chez Brevo ;
 - ADMIN_NOTIFICATION_EMAIL : boîte de réception des alertes administrateur.
+- EMAIL_ENCRYPTION_KEY_VERSION : variable de version active (1 actuellement).
 
 Point de confidentialité à traiter avant production : l'adresse ADMIN_NOTIFICATION_EMAIL est actuellement une variable non chiffrée dans la configuration Preview. Prévoir de la stocker comme secret Worker et de retirer toute valeur privée des fichiers suivis par Git.
 
@@ -82,7 +84,7 @@ Pour générer le hash du mot de passe, PowerShell peut lancer le script Node co
     node scripts/create-admin-hash.mjs
     Remove-Item Env:CLICKTEAM_ADMIN_PASSWORD
 
-Copiez le hash affiché et remplacez uniquement le secret ADMIN_PASSWORD_HASH du Worker Preview. Ne partagez ni le mot de passe ni le hash. Le paramètre PBKDF2 actuel est de 100 000 itérations ; il doit rester synchronisé avec le vérificateur Worker et fait l'objet d'une recommandation de renforcement dans l'audit sécurité.
+Copiez le hash affiché et remplacez uniquement le secret ADMIN_PASSWORD_HASH du Worker Preview. Ne partagez ni le mot de passe ni le hash. Le paramètre PBKDF2 actuel est de 100 000 itérations ; il doit rester synchronisé avec le vérificateur Worker et fait l'objet d'une recommandation de renforcement dans l'audit sécurité. Ne pas augmenter cette valeur sans mesure du temps CPU et test dans le véritable runtime/plan Workers. OWASP recommande 600 000 itérations pour PBKDF2-HMAC-SHA256. Cloudflare documente que node:crypto est disponible à cette date de compatibilité, mais Argon2 natif n'est pas pris en charge ; le plan Free est limité à 10 ms de CPU par requête et 128 Mo par isolate. Évaluer une protection Cloudflare Access avec MFA et/ou une approche compatible et mesurée avant production.
 
 ## 6. Turnstile
 
@@ -94,6 +96,8 @@ Les expirations et erreurs de jeton désactivent maintenant le bouton de publica
 
 Le Worker utilise l'API REST transactionnelle de Brevo. Il n'utilise pas de clé SMTP. La clé API Preview est limitée aux e-mails transactionnels et possède une échéance courte ; vérifier sa date d'expiration avant de refaire des essais.
 
+La rotation des clés est décrite dans KEY-ROTATION.md. La version active reste v1 tant que la nouvelle clé n'a pas été ajoutée comme secret et que la variable EMAIL_ENCRYPTION_KEY_VERSION n'a pas été passée à 2. Le Cron ré-encrypte ensuite jusqu'à dix contacts par exécution en conservant la v1 pour les anciens enregistrements.
+ 
 Le traitement des notifications est lancé par un Cron Preview toutes les cinq minutes. Les notifications administrateur et visiteur ont été testées avec succès sur la prévisualisation. Les e-mails de test doivent être supprimés de D1 à la fin de l'audit.
 
 Le mécanisme de file d'attente retente les envois échoués jusqu'à cinq fois. Il est de type at least once : si Brevo accepte un message mais que le Worker s'arrête avant d'enregistrer l'état envoyé dans D1, une nouvelle tentative peut produire un doublon. Ce cas doit rester documenté et faire l'objet d'un test contrôlé.
