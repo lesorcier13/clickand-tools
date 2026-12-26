@@ -68,6 +68,15 @@
     if (!Number.isFinite(date.getTime())) return "—";
     return new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(date);
   }
+  function categoryLabel(category) {
+    return ({
+      installation:"Installation",
+      usage:"Utilisation",
+      compatibility:"Compatibilité",
+      license:"Licence",
+      other:"Autre"
+    })[category] || category || "—";
+  }
   function makeText(tag,className,value) {
     const node=document.createElement(tag);
     if(className) node.className=className;
@@ -161,7 +170,7 @@
       button.setAttribute("aria-pressed",String(button.dataset.topic===publicId));
     });
     document.getElementById("adminThreadTitle").textContent=data.topic.title||"";
-    document.getElementById("adminToolName").textContent="Outil concerné : "+(data.topic.toolName||"—")+" · "+(data.topic.category||"");
+    document.getElementById("adminToolName").textContent="Outil concerné : "+(data.topic.toolName||"—")+" · "+categoryLabel(data.topic.category);
     document.getElementById("adminCreated").textContent="Créé le "+formatDate(data.topic.createdAt);
     const replyCount=(data.replies||[]).length;
     const status=data.topic.status==="hidden"?"hidden":(replyCount>0?"answered":"pending");
