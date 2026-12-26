@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const publicClient = await readFile(resolve(here, "../../forum-live.js"), "utf8");
 const adminClient = await readFile(resolve(here, "../../admin-live.js"), "utf8");
 const publicHtml = await readFile(resolve(here, "../../questions.html"), "utf8");
+const publicCss = await readFile(resolve(here, "../../forum.css"), "utf8");
 const translations = await readFile(resolve(here, "../../forum.js"), "utf8");
 
 
@@ -68,7 +69,7 @@ test("public question submit waits for Turnstile, publication consent and email 
 });
 
 test("public submit button is disabled in HTML before JavaScript initializes", () => {
-  assert.match(publicHtml, /<button[^>]*class="form-submit wide"[^>]*disabled[^>]*type="submit"/);
+  assert.match(publicHtml, /<button[^>]*class="form-submit wide"[^>]*type="submit"[^>]*disabled/);
 });
 
 test("disabled public submit button has a visibly distinct style", () => {
