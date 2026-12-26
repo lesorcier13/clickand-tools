@@ -1,4 +1,4 @@
-﻿
+
 (() => {
   const translations = {
     en: {
@@ -14,7 +14,7 @@
       searchLead: "Find information across your Autodesk files and blocks.",
       searchDetail: "A free entry point for users who need to locate drawing content faster.",
       proLead: "Search and extract information from multiple DWG files.",
-      proDetail: "Scan folders and subfolders without opening the AutoCAD interface. Export structured results to Excel. Model Space workflow.",
+      proDetail: "Scan folders and subfolders without opening the AutoCAD interface. Search across Model Space and layouts. Export structured results to Excel.",
       proFeature1: "Batch search across DWG files",
       proFeature2: "TEXT, MTEXT and block attributes",
       proFeature3: "Excel reports and configurable parallel processing",
@@ -30,7 +30,7 @@
       replaceFeature3: "Detailed reports after processing",
       autodeskPage: "Autodesk Marketplace",
       watchDemo: "Watch demo",
-      proCompatibility: "AutoCAD 2020–2026 · Windows 10/11 · 64-bit",
+      proCompatibility: "AutoCAD 2020–2027 · AutoCAD LT 2024–2027 · Windows 10/11 · 64-bit",
       pdfCompatibility: "AutoCAD 2022–2027 · Windows 10/11 · 64-bit · Model Space workflow",
       replaceCompatibility: "Full AutoCAD 2022–2027 (not LT) · Windows 10/11 · 64-bit",
       independenceNote: "Each Click& utility is an independent product. Choose and use only the tool you need.",
@@ -55,7 +55,7 @@
       searchLead: "Retrouvez des informations dans vos fichiers Autodesk et vos blocs.",
       searchDetail: "Un outil gratuit pour retrouver plus rapidement du contenu dans vos dessins.",
       proLead: "Recherchez et extrayez des informations dans plusieurs fichiers DWG.",
-      proDetail: "Analysez des dossiers et sous-dossiers sans ouvrir l'interface AutoCAD. Exportez les résultats structurés vers Excel. Fonctionnement sur l'espace Objet.",
+      proDetail: "Analysez des dossiers et sous-dossiers sans ouvrir l'interface AutoCAD. Recherchez dans l'espace Objet et les présentations. Exportez les résultats structurés vers Excel.",
       proFeature1: "Recherche par lots dans plusieurs DWG",
       proFeature2: "TEXT, MTEXT et attributs de blocs",
       proFeature3: "Rapports Excel et traitement parallèle configurable",
@@ -71,7 +71,7 @@
       replaceFeature3: "Rapports détaillés après traitement",
       autodeskPage: "Autodesk Marketplace",
       watchDemo: "Voir la démo",
-      proCompatibility: "AutoCAD 2020–2026 · Windows 10/11 · 64 bits",
+      proCompatibility: "AutoCAD 2020–2027 · AutoCAD LT 2024–2027 · Windows 10/11 · 64 bits",
       pdfCompatibility: "AutoCAD 2022–2027 · Windows 10/11 · 64 bits · Espace Objet",
       replaceCompatibility: "AutoCAD complet 2022–2027 (pas LT) · Windows 10/11 · 64 bits",
       independenceNote: "Chaque outil Click& est un produit indépendant. Choisissez et utilisez uniquement celui dont vous avez besoin.",
@@ -109,17 +109,6 @@
     button.addEventListener("click", () => setLanguage(button.dataset.lang));
   });
 
-  // Optional analytics hook for outbound product links.
-  document.querySelectorAll("a[data-product]").forEach((link) => {
-    link.addEventListener("click", () => {
-      window.dispatchEvent(new CustomEvent("clickand:outbound", {
-        detail: {
-          product: link.dataset.product,
-          destination: link.href
-        }
-      }));
-    });
-  });
 
   let initialLanguage = "en";
 
