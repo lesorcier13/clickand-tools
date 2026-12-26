@@ -1,0 +1,24 @@
+name = "clickteam-forum-api"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+
+[vars]
+CORS_ORIGIN = "https://lesorcier13.github.io"
+PUBLIC_SITE_URL = "https://lesorcier13.github.io/clickand-tools/"
+FROM_NAME = "Click&Team"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clickteam-forum"
+database_id = "53de4246-1a73-4e53-82bb-388ed39fc685"
+migrations_dir = "migrations"
+
+# Keep persisted Worker invocation logs disabled by default.
+[observability]
+enabled = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Add runtime secrets separately in Cloudflare Worker settings.
+# Never add secret values to this file.
