@@ -1,0 +1,21 @@
+name = "clickteam-forum-api"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+
+[vars]
+CORS_ORIGIN = "https://lesorcier13.github.io"
+PUBLIC_SITE_URL = "https://lesorcier13.github.io/clickand-tools/"
+FROM_NAME = "Click&Team"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clickteam-forum"
+database_id = "REPLACE_WITH_DATABASE_ID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Add these through Wrangler secrets; never commit their values:
+# ADMIN_PASSWORD_HASH, RATE_LIMIT_SECRET, EMAIL_ENCRYPTION_KEY,
+# TURNSTILE_SECRET, BREVO_API_KEY, ADMIN_NOTIFICATION_EMAIL, FROM_EMAIL
