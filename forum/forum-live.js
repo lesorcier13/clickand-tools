@@ -221,8 +221,8 @@
         sitekey:siteKey,
         action:"forum_question",
         callback:(token)=>{ turnstileToken = token; if(formSubmit) formSubmit.disabled=false; },
-        "expired-callback":()=>{ turnstileToken=""; },
-        "error-callback":()=>{ turnstileToken=""; }
+        "expired-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; },
+        "error-callback":()=>{ turnstileToken=""; if(formSubmit) formSubmit.disabled=true; }
       });
     };
     document.head.append(script);
