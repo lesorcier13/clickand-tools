@@ -156,7 +156,7 @@
     const count = document.querySelector('[data-i18n="publicCount"]');
     if (count) count.textContent = msg("publicCount",items.length);
     const liveChip = document.querySelector('[data-i18n="publicDemoChip"]');
-    if (liveChip) liveChip.textContent = msg("live");
+    if (liveChip) liveChip.textContent = config.environment === "preview" ? msg("preview") : msg("live");
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "answer-empty";
