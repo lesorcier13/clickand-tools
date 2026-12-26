@@ -42,15 +42,21 @@
 
 - [x] Ajouter une CI GitHub sur la branche Preview qui exécute npm run check avec Node 22.
 - [x] Tests automatisés AES-GCM v1/v2, migration progressive de clés, chiffrement lié au public_id, altération des chiffrés, accès admin non authentifié, refus d'origine CORS et forme des réponses publiques.
-- [ ] Étendre les tests automatisés aux cinq tentatives de notification, limite de fréquence et expiration/révocation de session.
+- [x] Tester la limite de fréquence des publications publiques (HTTP 429).
+- [x] Vérifier le refus des routes admin sans session, le mot de passe erroné, le hash de session stocké en D1, la déconnexion et le refus du jeton révoqué.
+- [x] Tester le refus Turnstile absent, hostname non autorisé et honeypot rempli.
+- [x] Tester les échecs Brevo : remise en file après erreur temporaire et statut failed après la cinquième tentative.
+- [x] Dernière CI GitHub : Node 22, 22 tests automatisés, 22 réussis, 0 échec (commit cafc037).
 - [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
-- [ ] Vérifier toutes les routes admin sans jeton, avec jeton invalide, expiré et révoqué.
-- [ ] Tests négatifs Turnstile, honeypot et limites de fréquence.
-- [ ] Tests XSS/HTML, caractères spéciaux, longues chaînes et charge maximale.
-- [ ] Tests d'échec Brevo, reprises, cinq tentatives et scénario de doublon.
+- [ ] Tester l'expiration réelle d'une session après huit heures dans un navigateur.
+- [ ] Tests XSS/HTML dans un vrai navigateur, caractères spéciaux, longues chaînes et charge maximale.
+- [ ] Tester le scénario de doublon possible si Brevo accepte un message avant interruption du Worker.
+- [ ] Tester le mécanisme de désabonnement/retrait du consentement ; il n'existe pas encore d'API de retrait distincte.
 - [ ] Vérifier les notifications lorsque l'adresse est absente ou sans consentement.
 - [ ] Vérifier les suppressions en cascade dans la D1 distante Preview.
-- [ ] Contrôle des en-têtes HTTP de sécurité et politique CSP adaptée au véritable hébergeur HTML.
+- [x] Ajouter les en-têtes X-Frame-Options, nosniff, Referrer-Policy et Permissions-Policy pour les pages forum Preview.
+- [x] Ajouter une CSP report-only limitée au forum Preview pour observer Turnstile, Cloudflare Worker et Google Fonts sans bloquer la page.
+- [ ] Vérifier les en-têtes réellement servis par Cloudflare Pages et corriger les violations CSP observées dans le navigateur.
 - [ ] Test d'affichage mobile réel (petits écrans) sur page publique et administration.
 - [ ] Vérification d'accessibilité clavier, focus, contrastes et lecteur d'écran.
 - [ ] Vérifier les filtres et le comportement avec plus de 30 sujets publics / plus de 100 sujets administrateur.
@@ -58,14 +64,14 @@
 ## Sécurité à renforcer avant production
 
 - [ ] Renforcer la protection administrateur : PBKDF2-HMAC-SHA256 est actuellement à 100 000 itérations, inférieur aux 600 000 recommandées par OWASP. Mesurer le CPU dans le plan Workers réel avant de changer le paramètre ; évaluer Cloudflare Access avec MFA, Argon2id (non natif dans Workers) ou une solution compatible, sans bloquer la connexion existante.
-- [ ] Retirer les diagnostics temporaires de vérification du mot de passe une fois l'audit terminé.
+- [x] Retirer les diagnostics temporaires de vérification du mot de passe ; les erreurs ne journalisent plus de stade interne d'authentification.
 - [ ] Déplacer ADMIN_NOTIFICATION_EMAIL d'une variable non chiffrée vers un secret Worker ; retirer l'adresse privée des fichiers suivis par Git.
 - [x] Implémenter le chiffrement AES-GCM versionné v1/v2, le déchiffrement selon encryption_key_version et la rotation automatique par lots de dix contacts au Cron.
 - [x] Ajouter les tests de rotation v1 vers v2, lecture des anciens enregistrements, substitution de sujet et détection de données altérées.
 - [ ] Ajouter le secret EMAIL_ENCRYPTION_KEY_V2 dans Cloudflare Preview, passer EMAIL_ENCRYPTION_KEY_VERSION à 2, puis vérifier que tous les contacts sont en version 2 avant de retirer la v1. Le Preview est encore en version 1.
 - [ ] Documenter et exécuter une rotation distincte pour chaque environnement ; ne jamais réutiliser les mêmes clés Preview et Production.
 - [ ] Vérifier la juridiction réelle de la D1 de production. La juridiction EU de la base Preview ne prouve pas celle de production ; une juridiction D1 ne peut pas être changée après création.
-- [ ] Ajouter des tests automatisés de régression et d'intégration.
+- [x] Ajouter des tests automatisés de régression et d'intégration ciblés ; compléter les cas d'intégration navigateur/D1 réelle avant production.
 - [ ] Définir une procédure sûre de rotation des secrets et du mot de passe administrateur.
 - [ ] Prévoir un mécanisme de surveillance des files d'e-mails en échec.
 
@@ -86,7 +92,7 @@
 - [ ] Vérifier la configuration réelle de GoatCounter et sa conformité au régime retenu ; documenter les mesures.
 - [ ] Vérifier les informations sur les polices Google Fonts ou envisager leur hébergement local.
 - [ ] Authentifier un domaine d'expédition Brevo (SPF/DKIM/DMARC). L'expéditeur Gmail actuel a des avertissements DKIM/DMARC.
-- [ ] Vérifier le contenu final des versions FR et EN de la politique de confidentialité.
+- [ ] Vérifier le contenu final des versions FR et EN de la politique de confidentialité. (Le document de travail détaillé est préparé dans forum/LEGAL-REVIEW.md ; champs éditeur, bases légales et durées restent à confirmer.)
 - [ ] Faire relire les mentions d'information et le dispositif de collecte avant ouverture publique.
 
 ## Nettoyage de la prévisualisation
