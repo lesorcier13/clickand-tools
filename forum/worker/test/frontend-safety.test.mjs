@@ -48,3 +48,11 @@ test("public preview banner is persistent, bilingual and visibly styled", () => 
   assert.match(translations, /environmentPreviewTitle:"ENVIRONNEMENT DE PRÉVISUALISATION"/);
   assert.match(translations, /environmentPreviewTitle:"PREVIEW ENVIRONMENT"/);
 });
+
+test("Turnstile failures are visibly announced and block submission", () => {
+  assert.match(publicClient, /script\\.onerror\\s*=/);
+  assert.match(publicClient, /turnstileLoadError/);
+  assert.match(publicClient, /turnstileExpired/);
+  assert.match(publicClient, /turnstileStatus/);
+  assert.match(publicHtml, /id="turnstileStatus"[^>]*role="status"/);
+});
