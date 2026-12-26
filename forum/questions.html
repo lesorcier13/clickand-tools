@@ -101,6 +101,7 @@
         </div>
         <p class="ask-intro" data-i18n="askIntro">Votre question sera publiée sous le nom « Visiteur » et restera consultable par tous.</p>
         <form class="question-form" id="publicQuestionForm" novalidate>
+          <div class="honeypot-field" aria-hidden="true"><label for="website">Ne pas remplir</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="form-field">
             <label for="toolName" data-i18n="toolLabel">Outil concerné</label>
             <input id="toolName" name="tool" maxlength="80" required placeholder="Ex. : Click&PDF" data-i18n-placeholder="toolPlaceholder">
@@ -129,6 +130,10 @@
             <input id="visitorEmail" name="email" type="email" maxlength="254" autocomplete="email" placeholder="vous@exemple.fr" data-i18n-placeholder="emailPlaceholder">
             <span class="form-help" data-i18n="emailHelp">Pour recevoir une notification lorsqu'une réponse sera publiée.</span>
           </div>
+          <label class="consent-line wide" for="emailNotificationConsent">
+            <input type="checkbox" id="emailNotificationConsent" name="emailNotificationConsent">
+            <span data-i18n="emailConsent">J'accepte de recevoir un e-mail lorsque Click&Team répondra à ma question. Cette adresse ne sera utilisée que pour cette notification.</span>
+          </label>
           <div class="email-private wide"><span aria-hidden="true">◆</span><span data-i18n="emailPrivate">Votre adresse restera privée. Elle ne sera jamais visible dans la discussion publique.</span></div>
           <div class="anti-spam-placeholder wide" data-i18n="antiSpam">La protection anti-robot sera activée ici lors de la mise en service.</div>
           <label class="consent-line wide"><input type="checkbox" id="publicConsent" required><span data-i18n="publicConsent">J'accepte que ma question soit publiée publiquement sous le nom « Visiteur ».</span></label>
