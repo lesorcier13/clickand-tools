@@ -263,6 +263,7 @@
           question:question.value.trim(),
           email:email.value.trim(),
           emailNotificationConsent:emailConsent.checked,
+          publicConsent:publicConsent.checked,
           website:website.value,
           turnstileToken
         })
