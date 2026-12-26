@@ -7,6 +7,9 @@ import { dirname, resolve } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const publicClient = await readFile(resolve(here, "../../forum-live.js"), "utf8");
 const adminClient = await readFile(resolve(here, "../../admin-live.js"), "utf8");
+const publicHtml = await readFile(resolve(here, "../../questions.html"), "utf8");
+const translations = await readFile(resolve(here, "../../forum.js"), "utf8");
+
 
 test("public and admin clients avoid HTML injection sinks", () => {
   for (const [name, source] of [
@@ -36,4 +39,12 @@ test("admin visitor content is assigned through textContent", () => {
 test("public preview indicator has explicit French and English labels", () => {
   assert.match(publicClient, /preview:"PRÉVISUALISATION"/);
   assert.match(publicClient, /preview:"PREVIEW"/);
+});
+
+test("public preview banner is persistent, bilingual and visibly styled", () => {
+  assert.match(publicHtml, /class="environment-preview-banner"/);
+  assert.match(publicHtml, /environmentPreviewTitle/);
+  assert.match(publicHtml, /environmentPreviewText/);
+  assert.match(translations, /environmentPreviewTitle:"ENVIRONNEMENT DE PRÉVISUALISATION"/);
+  assert.match(translations, /environmentPreviewTitle:"PREVIEW ENVIRONMENT"/);
 });
