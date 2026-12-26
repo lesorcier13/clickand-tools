@@ -386,7 +386,7 @@ async function listAdminTopics(request, env, url) {
   const unanswered = status === "unanswered"
     ? "AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.topic_id = t.id) " : "";
   const result = await env.DB.prepare(
-    "SELECT t.public_id AS publicId, t.tool_name AS toolName, t.title, " +
+    "SELECT t.public_id AS publicId, t.tool_name AS toolName, t.category, t.title, " +
     "t.created_at AS createdAt, t.updated_at AS updatedAt, " +
     "(SELECT COUNT(*) FROM replies r WHERE r.topic_id = t.id) AS replyCount, " +
     "EXISTS (SELECT 1 FROM private_contacts p WHERE p.topic_id = t.id AND p.notification_consent = 1) AS notificationEnabled " +
@@ -397,7 +397,7 @@ async function listAdminTopics(request, env, url) {
 }
 async function getAdminTopic(request, env, publicId) {
   const topic = await env.DB.prepare(
-    "SELECT id, public_id AS publicId, tool_name AS toolName, title, question_text AS question, " +
+    "SELECT id, public_id AS publicId, tool_name AS toolName, category, title, question_text AS question, " +
     "status, created_at AS createdAt FROM topics WHERE public_id = ?"
   ).bind(publicId).first();
   if (!topic || topic.status === "deleted") return respond(request, env, { error: "not_found" }, 404);
@@ -463,7 +463,7 @@ async function processPendingNotifications(env) {
   if (!env.DB || !env.BREVO_API_KEY || !env.FROM_EMAIL) return;
   const result = await env.DB.prepare(
     "SELECT j.id, j.topic_id, j.event_type, j.attempts, t.public_id AS publicId, " +
-    "t.tool_name AS toolName, t.title, t.question_text AS question, r.message_text AS replyMessage " +
+    "t.tool_name AS toolName, t.category, t.title, t.question_text AS question, r.message_text AS replyMessage " +
     "FROM notification_jobs j JOIN topics t ON t.id = j.topic_id " +
     "LEFT JOIN replies r ON r.id = j.reply_id " +
     "WHERE j.status = 'pending' AND j.attempts < 5 ORDER BY j.created_at ASC LIMIT ?"
@@ -481,7 +481,7 @@ async function processPendingNotifications(env) {
         if (!recipient) throw new Error("ADMIN_NOTIFICATION_EMAIL_MISSING");
         subject = "Nouvelle question sur Click&Team";
         textBody = "Une nouvelle question a été publiée.\n\nOutil : " + job.toolName +
-          "\nCatégorie : " + job.category + "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
+          "\nCatégorie : " + job.category + "\nCatégorie : " + job.category + "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
         htmlBody = "<p>Une nouvelle question a été publiée.</p><p><strong>Outil :</strong> " +
           escapeHtml(job.toolName) + "<br><strong>Catégorie :</strong> " + escapeHtml(job.category) +
           "<br><strong>Sujet :</strong> " + escapeHtml(job.title) +
