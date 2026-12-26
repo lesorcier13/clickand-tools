@@ -360,7 +360,7 @@ async function createAdminSession(request, env) {
   }
 }
 async function verifyPassword(password, encodedHash) {
-  // Format: pbkdf2_sha256$210000$base64url-salt$base64url-derived-key
+  // Format: pbkdf2_sha256$100000$base64url-salt$base64url-derived-key
   let step = "parse_hash";
   try {
     const parts = encodedHash.split("$");
