@@ -96,6 +96,50 @@ test("public question is rejected when explicit publication consent is missing",
   assert.equal(DB.batches.length, 0);
 });
 
+test("honeypot and missing Turnstile token reject the public submission", async () => {
+  const DB = makeDb();
+  const originalFetch = globalThis.fetch;
+  let fetchCalled = false;
+  globalThis.fetch = async () => {
+    fetchCalled = true;
+    return new Response(JSON.stringify({
+      success: true,
+      hostname: "clickteam-preview.pages.dev",
+      action: "forum_question"
+    }), { status: 200 });
+  };
+  try {
+    const honeypot = await worker.fetch(submission({ website: "filled-by-bot" }), environment(DB));
+    assert.equal(honeypot.status, 400);
+    assert.equal(fetchCalled, false);
+
+    const missingToken = await worker.fetch(submission({ turnstileToken: "" }), environment(DB));
+    assert.equal(missingToken.status, 400);
+    assert.equal(fetchCalled, false);
+    assert.equal(DB.batches.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Turnstile success for an unapproved hostname is rejected", async () => {
+  const DB = makeDb();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: true,
+    hostname: "attacker.example",
+    action: "forum_question"
+  }), { status: 200 });
+  try {
+    const response = await worker.fetch(submission(), environment(DB));
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "anti_spam_check_failed" });
+    assert.equal(DB.batches.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("valid submission verifies Turnstile, encrypts the visitor email and returns no private address", async () => {
   const DB = makeDb();
   const originalFetch = globalThis.fetch;
