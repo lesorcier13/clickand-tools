@@ -25,7 +25,7 @@ test("public visitor content is created as text nodes", () => {
   assert.match(publicClient, /document\.createElement\("p"\)/);
   assert.match(publicClient, /paragraph\.textContent\s*=\s*content/);
   assert.match(publicClient, /title\.textContent\s*=\s*item\.title/);
-  assert.match(publicClient, /message\.replaceChildren\(/);
+  assert.match(publicClient, /body\.replaceChildren\(/);
 });
 
 test("admin visitor content is assigned through textContent", () => {
