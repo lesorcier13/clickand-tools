@@ -58,7 +58,7 @@ test("health endpoint returns safe headers and exact CORS origin", async () => {
   const response = await worker.fetch(request("/health"), { DB: makeDb(), CORS_ORIGIN: origin });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
-  assert.equal(response.headers.get("access-control-allow-origin"), "*", false);
+  assert.notEqual(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
