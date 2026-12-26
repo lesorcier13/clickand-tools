@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lesorcier13.github.io/clickand-tools/sitemap.xml
