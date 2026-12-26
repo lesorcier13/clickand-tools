@@ -98,10 +98,22 @@
     article.append(head,paragraph);
     return article;
   }
+  function categoryLabel(category) {
+    const labels = {
+      installation:{fr:"Installation",en:"Installation"},
+      usage:{fr:"Utilisation",en:"Usage"},
+      compatibility:{fr:"Compatibilité",en:"Compatibility"},
+      license:{fr:"Licence",en:"License"},
+      other:{fr:"Autre",en:"Other"}
+    };
+    return labels[category]?.[lang()] || category || "";
+  }
   function renderThread(topic, replies) {
     document.getElementById("threadTitle").textContent = topic.title || "";
+    const category = categoryLabel(topic.category);
     document.getElementById("threadTool").textContent =
-      (lang()==="fr"?"Outil concerné : ":"Tool: ") + (topic.toolName || "");
+      (lang()==="fr"?"Outil concerné : ":"Tool: ") + (topic.toolName || "") +
+      (category ? (lang()==="fr"?" · Catégorie : ":" · Category: ") + category : "");
     document.getElementById("threadDate").textContent = formatDate(topic.createdAt);
     const status = document.getElementById("threadStatus");
     status.textContent = replies.length
@@ -173,12 +185,15 @@
       const tool = document.createElement("span");
       tool.className = "topic-tool";
       tool.textContent = item.toolName || "";
+      const category = document.createElement("span");
+      category.className = "topic-tool";
+      category.textContent = categoryLabel(item.category);
       const status = document.createElement("span");
       status.className = "topic-status " + (Number(item.replyCount)>0?"answered":"");
       status.textContent = Number(item.replyCount)>0
         ? (lang()==="fr"?"Répondu":"Answered")
         : (lang()==="fr"?"En attente":"Pending");
-      button.append(title,meta,tool,status);
+      button.append(title,meta,tool,category,status);
       button.addEventListener("click",() => loadTopic(item.publicId).catch(() => showNotice(msg("loadError"))));
       list.append(button);
     }
