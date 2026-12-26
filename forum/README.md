@@ -1,58 +1,75 @@
 # Espace public de questions-réponses Click&Team
 
-> Socle technique préparatoire — non déployé, sans connexion à un service réel.
+> État actuel : le forum fonctionne sur l'environnement isolé de prévisualisation. La mise en production publique n'est pas autorisée et n'a pas été effectuée dans le cadre de ce chantier.
 
-## Objectif fonctionnel validé
+## Fonctionnement
 
 - Chaque nouvelle question crée un sujet public possédant une URL propre.
 - Le nom public de l'auteur est toujours **Visiteur**.
 - Les réponses officielles sont publiées dans le même sujet sous **Click&Team**.
-- L'adresse e-mail est facultative, privée et utilisée uniquement pour notifier le visiteur d'une réponse.
+- L'adresse e-mail est facultative, privée et utilisée uniquement pour notifier le visiteur d'une réponse, après consentement distinct.
 - Sans adresse e-mail, le visiteur retrouve la discussion à partir de son URL publique.
 - Les visiteurs n'ont pas besoin de créer un compte.
-- L'administration est distincte de l'espace public et réservée à l'administrateur.
+- L'administration est séparée de l'espace public et protégée par une session serveur.
 
-## Architecture retenue
+## Environnements
+
+| Élément | Prévisualisation | Production |
+|---|---|---|
+| Site | https://clickteam-preview.pages.dev | https://lesorcier13.github.io/clickand-tools/ |
+| Worker | clickteam-forum-api-preview | clickteam-forum-api |
+| D1 | clickteam-forum-preview | clickteam-forum |
+| Branche | preview/forum-backend-corrections | main |
+
+Tous les tests réalisés jusqu'ici ont été effectués sur la prévisualisation. Aucune modification du Worker ou de la base D1 de production n'est incluse dans cette validation.
+
+## Architecture
 
 | Élément | Rôle |
 |---|---|
-| GitHub Pages | Pages publiques du site et interface web |
+| GitHub Pages / Cloudflare Pages | Pages publiques et interface d'administration |
 | Cloudflare Worker | API, contrôles d'accès, validation, logique métier |
 | Cloudflare D1 | Sujets, réponses, sessions d'administration et suivi des notifications |
-| Cloudflare Turnstile | Protection anti-robot des publications |
+| Cloudflare Turnstile | Protection anti-robot |
 | Brevo | Notifications transactionnelles par e-mail |
 
 Le navigateur ne reçoit jamais de liaison directe vers D1. Toutes les lectures et écritures passent par le Worker.
 
-## Protection des données
+## Protection des données et sécurité
 
-- Les données publiques et les coordonnées privées sont conservées dans des tables distinctes.
-- L'adresse e-mail est chiffrée côté Worker avec AES-GCM avant son enregistrement. La clé de chiffrement est un secret Cloudflare, jamais une valeur du dépôt.
-- Les réponses publiques ne contiennent jamais l'adresse e-mail ni les métadonnées privées.
+- Les questions et réponses sont publiques après publication.
+- L'adresse e-mail facultative est chiffrée côté Worker avec AES-GCM avant son enregistrement dans une table distincte.
+- L'API publique et l'administration ne reçoivent jamais l'adresse en clair.
+- Le visiteur doit cocher un consentement distinct pour recevoir une notification.
 - Les textes utilisateur sont affichés comme texte brut, jamais injectés comme HTML.
-- Les jetons et clés secrètes (Turnstile, Brevo, session, chiffrement) sont stockés uniquement dans les secrets Cloudflare.
-- Le jeton Turnstile est validé côté serveur avec Siteverify avant toute publication.
-- Une limitation de fréquence côté Worker complète Turnstile. Elle constitue une protection anti-abus, pas une garantie absolue de blocage.
+- Turnstile est validé côté serveur ; un honeypot et une limitation de fréquence complètent cette protection.
+- Les secrets Turnstile, Brevo, session et chiffrement sont conservés dans les secrets Cloudflare, jamais dans le JavaScript public.
+- Le jeton d'administration est gardé en mémoire dans le navigateur ; seul son hash est conservé dans D1.
+- Les journaux d'observabilité persistants du Worker Preview sont désactivés.
 
-## Règles d'interface
+## Tests manuels confirmés sur Preview
 
-- Aucun débordement horizontal.
-- `min-width: 0` sur les éléments flexibles et grilles.
-- `overflow-wrap: anywhere` pour les titres, e-mails et longues chaînes.
-- Les questions et réponses utilisent des hauteurs adaptatives et conservent les retours à la ligne.
-- Les boutons peuvent passer sur plusieurs lignes sur petit écran.
-- Vérification obligatoire en largeur mobile et ordinateur avant validation.
+- Création d'une question publique et réception côté administration.
+- Réponse officielle et affichage public.
+- Masquage et restauration d'un sujet.
+- Suppression du sujet.
+- Notification administrateur à l'arrivée d'une question.
+- Notification visiteur après réponse et consentement.
+- Chiffrement/déchiffrement de l'adresse e-mail corrigé et testé en environnement Worker réel.
 
-## Limites de cette étape
+La vérification mobile, les tests négatifs/sécurité avancés et les scénarios de reprise de notification restent à compléter.
 
-Ce dossier est une préparation technique. Aucun compte Cloudflare ou Brevo n'est connecté, aucune base D1 n'a été créée, aucun Worker n'est déployé et aucun message n'est envoyé. Les interfaces validées restent des maquettes tant que le développement et les tests ne sont pas terminés.
+## Limites fonctionnelles à traiter avant croissance
 
-## Étapes de réalisation
+- La page publique charge actuellement les 30 sujets de la première page seulement.
+- L'administration charge au maximum 100 sujets et ne possède pas encore de pagination.
+- La navigation « Réponses » et « Paramètres » de l'administration ne mène pas encore à de véritables modules autonomes.
+- Il n'existe pas encore de tableau de suivi des notifications échouées ou en attente.
 
-1. Valider le modèle de données et les règles de confidentialité.
-2. Implémenter le Worker et les contrôles de sécurité.
-3. Construire les pages publiques et l'administration sur la branche de prévisualisation.
-4. Configurer les services et secrets avec l'administrateur.
-5. Tester les scénarios normaux, les erreurs, les tentatives de spam et l'affichage mobile.
-6. Présenter une prévisualisation complète.
-7. Attendre une autorisation explicite avant toute mise en ligne publique.
+## Avant la mise en production
+
+Les mentions légales et la politique de confidentialité restent un document de travail. Il faut notamment confirmer le responsable du traitement, les bases légales, les durées de conservation, la procédure d'effacement, les paramètres d'audience et l'authentification de l'expéditeur Brevo.
+
+L'authentification administrateur utilise actuellement PBKDF2-HMAC-SHA256 avec 100 000 itérations ; ce niveau est inférieur à la recommandation OWASP actuelle et doit être renforcé ou remplacé après validation de compatibilité Workers.
+
+La mise en production nécessite une revue fichier par fichier, un plan de retour arrière et une autorisation explicite. Ne pas fusionner toute la branche de prévisualisation vers main sans cette revue.
