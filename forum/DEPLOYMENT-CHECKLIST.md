@@ -53,7 +53,7 @@
 - [x] Vérifier le refus d'une session administrateur expirée et la limitation à six tentatives de connexion par fenêtre de quinze minutes.
 - [x] Tester le refus Turnstile absent, hostname non autorisé et honeypot rempli.
 - [x] Tester les échecs Brevo : remise en file après erreur temporaire et statut failed après la cinquième tentative.
-- [x] Dernière CI GitHub : Node 22, 30 tests automatisés, 30 réussis, 0 échec (la dernière exécution après le correctif Turnstile est verte).
+- [x] Dernière CI GitHub : Node 22, 33 tests automatisés, 33 réussis, 0 échec (la dernière exécution après le correctif Turnstile est verte).
 - [x] Test SQLite de migration D1 et de suppression en cascade (topics → private_contacts, replies, notification_jobs).
 - [x] Plan de transfert sélectif sans merge global ajouté dans forum/PRODUCTION-TRANSFER-PLAN.md.
 - [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
