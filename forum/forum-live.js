@@ -282,6 +282,10 @@
       if (data.topic?.publicId) await loadTopics().then(()=>loadTopic(data.topic.publicId));
     } catch (error) {
       const key = error.message==="rate_limited"?"rateLimit":error.message==="anti_spam_check_failed"?"antiSpam":"generic";
+      if (error.message==="rate_limited" || error.message==="anti_spam_check_failed") {
+        turnstileToken="";
+        if (window.turnstile && turnstileWidget!==null) window.turnstile.reset(turnstileWidget);
+      }
       showNotice(msg(key));
     } finally {
       if (formSubmit) formSubmit.disabled = !turnstileToken;
