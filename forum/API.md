@@ -39,7 +39,7 @@ Toutes les routes ci-dessous nécessitent un jeton de session dans l'en-tête `A
 
 - `POST /admin/session` — authentification.
 - `DELETE /admin/session` — fermeture de session.
-- `GET /admin/topics?status=unanswered|all` — liste des sujets et états de réponse.
+- `GET /admin/topics?status=unanswered|all|hidden` — liste des sujets et états de réponse ; `hidden` permet de retrouver les sujets masqués pour les rétablir.
 - `GET /admin/topics/:publicId` — détail d'un sujet et historique des réponses.
 - `POST /admin/topics/:publicId/replies` — publication d'une réponse Click&Team.
 - `PATCH /admin/topics/:publicId` — masquer, rétablir ou supprimer un sujet.
