@@ -90,6 +90,7 @@
             </div>
             <p id="threadReply">Merci pour votre question. Cette réponse d'exemple illustre la manière dont une réponse sera rattachée au sujet public.</p>
           </article>
+          <div class="answer-empty" id="threadAwaiting" hidden data-i18n="awaitingReply">Click&Team n'a pas encore publié de réponse. La réponse apparaîtra ici dans cette discussion.</div>
         </div>
       </section>
 
@@ -102,7 +103,7 @@
         <form class="question-form" id="publicQuestionForm" novalidate>
           <div class="form-field">
             <label for="toolName" data-i18n="toolLabel">Outil concerné</label>
-            <input id="toolName" name="tool" maxlength="80" placeholder="Ex. : Click&PDF" data-i18n-placeholder="toolPlaceholder">
+            <input id="toolName" name="tool" maxlength="80" required placeholder="Ex. : Click&PDF" data-i18n-placeholder="toolPlaceholder">
           </div>
           <div class="form-field">
             <label for="topicCategory" data-i18n="categoryLabel">Sujet</label>
