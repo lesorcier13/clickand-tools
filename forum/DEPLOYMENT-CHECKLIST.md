@@ -40,8 +40,10 @@
 
 ## Tests techniques et sécurité encore à réaliser
 
-- [ ] Exécuter npm run check après installation des dépendances sur un environnement local.
-- [ ] Tests automatisés des routes API et de leurs codes HTTP.
+- [x] Ajouter une CI GitHub sur la branche Preview qui exécute npm run check avec Node 22.
+- [x] Tests automatisés AES-GCM v1/v2, migration progressive de clés, chiffrement lié au public_id, altération des chiffrés, accès admin non authentifié, refus d'origine CORS et forme des réponses publiques.
+- [ ] Étendre les tests automatisés aux cinq tentatives de notification, limite de fréquence et expiration/révocation de session.
+- [ ] Exécuter npm run check localement dans le même environnement Node/Wrangler que le poste de déploiement.
 - [ ] Vérifier toutes les routes admin sans jeton, avec jeton invalide, expiré et révoqué.
 - [ ] Tests négatifs Turnstile, honeypot et limites de fréquence.
 - [ ] Tests XSS/HTML, caractères spéciaux, longues chaînes et charge maximale.
@@ -55,10 +57,13 @@
 
 ## Sécurité à renforcer avant production
 
-- [ ] Remplacer ou renforcer PBKDF2-HMAC-SHA256 à 100 000 itérations, inférieur au niveau recommandé par OWASP ; choisir une solution compatible Workers et la tester avant migration du hash.
+- [ ] Renforcer la protection administrateur : PBKDF2-HMAC-SHA256 est actuellement à 100 000 itérations, inférieur aux 600 000 recommandées par OWASP. Mesurer le CPU dans le plan Workers réel avant de changer le paramètre ; évaluer Cloudflare Access avec MFA, Argon2id (non natif dans Workers) ou une solution compatible, sans bloquer la connexion existante.
 - [ ] Retirer les diagnostics temporaires de vérification du mot de passe une fois l'audit terminé.
 - [ ] Déplacer ADMIN_NOTIFICATION_EMAIL d'une variable non chiffrée vers un secret Worker ; retirer l'adresse privée des fichiers suivis par Git.
-- [ ] Prévoir une rotation versionnée de EMAIL_ENCRYPTION_KEY : la colonne encryption_key_version existe, mais le code actuel ne gère qu'une seule clé et ne sait pas réencrypter les anciens e-mails.
+- [x] Implémenter le chiffrement AES-GCM versionné v1/v2, le déchiffrement selon encryption_key_version et la rotation automatique par lots de dix contacts au Cron.
+- [x] Ajouter les tests de rotation v1 vers v2, lecture des anciens enregistrements, substitution de sujet et détection de données altérées.
+- [ ] Ajouter le secret EMAIL_ENCRYPTION_KEY_V2 dans Cloudflare Preview, passer EMAIL_ENCRYPTION_KEY_VERSION à 2, puis vérifier que tous les contacts sont en version 2 avant de retirer la v1. Le Preview est encore en version 1.
+- [ ] Documenter et exécuter une rotation distincte pour chaque environnement ; ne jamais réutiliser les mêmes clés Preview et Production.
 - [ ] Vérifier la juridiction réelle de la D1 de production. La juridiction EU de la base Preview ne prouve pas celle de production ; une juridiction D1 ne peut pas être changée après création.
 - [ ] Ajouter des tests automatisés de régression et d'intégration.
 - [ ] Définir une procédure sûre de rotation des secrets et du mot de passe administrateur.
