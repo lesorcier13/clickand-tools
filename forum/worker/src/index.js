@@ -361,24 +361,33 @@ async function createAdminSession(request, env) {
 }
 async function verifyPassword(password, encodedHash) {
   // Format: pbkdf2_sha256$210000$base64url-salt$base64url-derived-key
-  const parts = encodedHash.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
-  const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 600000) return false;
-  let salt;
-  let expected;
+  let step = "parse_hash";
   try {
-    salt = fromBase64Url(parts[2]);
-    expected = fromBase64Url(parts[3]);
-  } catch {
-    return false;
+    const parts = encodedHash.split("$");
+    if (parts.length !== 4 || parts[0] !== "pbkdf2_sha256") return false;
+    const iterations = Number(parts[1]);
+    if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 600000) return false;
+    let salt;
+    let expected;
+    try {
+      salt = fromBase64Url(parts[2]);
+      expected = fromBase64Url(parts[3]);
+    } catch {
+      return false;
+    }
+    if (salt.length < 16 || expected.length !== 32) return false;
+    step = "import_pbkdf2_key";
+    const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
+      { name: "PBKDF2" }, false, ["deriveBits"]);
+    step = "derive_pbkdf2_bits";
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
+    step = "compare_derived_hash";
+    return constantTimeEqual(base64Url(new Uint8Array(bits)), parts[3]);
+  } catch (error) {
+    console.error("forum_password_crypto_failure", step, error instanceof Error ? error.name : "UnknownError");
+    throw error;
   }
-  if (salt.length < 16 || expected.length !== 32) return false;
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
-    { name: "PBKDF2" }, false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
-  return constantTimeEqual(base64Url(new Uint8Array(bits)), parts[3]);
 }
 async function requireAdminSession(request, env) {
   const auth = request.headers.get("Authorization") || "";
