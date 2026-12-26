@@ -375,7 +375,7 @@ async function verifyPassword(password, encodedHash) {
   }
   if (salt.length < 16 || expected.length !== 32) return false;
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
-    "PBKDF2", false, ["deriveBits"]);
+    { name: "PBKDF2" }, false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", salt, iterations, hash: "SHA-256" }, material, 256);
   return constantTimeEqual(base64Url(new Uint8Array(bits)), parts[3]);
