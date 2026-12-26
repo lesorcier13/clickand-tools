@@ -8,7 +8,7 @@ Base path prévu : `/api`.
 
 ### `GET /topics`
 
-Retourne une liste paginée des seuls sujets `published).
+Retourne une liste paginée des seuls sujets `published`.
 
 Champs publics : identifiant public opaque, outil concerné, titre, date de création, date de mise à jour et nombre de réponses. Aucun e-mail, identifiant interne ou champ d'administration n'est renvoyé.
 
