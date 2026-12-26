@@ -1,0 +1,37 @@
+name: Click&Team Preview checks
+
+on:
+  push:
+    branches:
+      - preview/forum-backend-corrections
+    paths:
+      - "forum/**"
+      - ".github/workflows/clickteam-preview-checks.yml"
+  pull_request:
+    branches:
+      - preview/forum-backend-corrections
+    paths:
+      - "forum/**"
+      - ".github/workflows/clickteam-preview-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clickteam-preview-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-and-crypto-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker and browser scripts
+        working-directory: forum/worker
+        run: npm run check
