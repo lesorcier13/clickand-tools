@@ -164,6 +164,7 @@
       list.append(empty);
       document.getElementById("threadTitle").textContent = msg("empty");
       document.querySelector(".thread-body").replaceChildren();
+      document.querySelector(".public-preview-note")?.setAttribute("hidden","");
       return;
     }
     for (const item of items) {
@@ -200,8 +201,8 @@
     const requested = new URLSearchParams(window.location.search).get("topic");
     const selected = items.find(item=>item.publicId===requested) || items[0];
     await loadTopic(selected.publicId);
+    document.querySelector(".public-preview-note")?.setAttribute("hidden","");
   }
-  document.querySelector(".public-preview-note")?.setAttribute("hidden","");
   const formSubmit = form?.querySelector('[type="submit"]');
   const antiSpamBox = document.getElementById("turnstile-container");
   const siteKey = String(config.turnstileSiteKey || "").trim();
