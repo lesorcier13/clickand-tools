@@ -143,7 +143,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .admin-topic-button strong{display:block;margin-bottom:6px;font-size:13px;line-height:1.4}
 .admin-topic-button small{display:block;color:#91a5bb;font:9px/1.5 var(--mono)}
 .admin-topic-tag{display:inline-block;margin-top:8px;padding:4px 7px;border-radius:5px;background:#2c4059;color:#d4dfeb;font:9px var(--mono)}
-.admin-topic-state{float:right;margin-left:8px;padding:4px 7px;border-radius:999px;background:#55361e;color:#ffc17e;font:8px var(--mono)}
+.admin-topic-state{display:inline-flex;float:none;margin:0 0 7px;padding:4px 7px;border-radius:999px;background:#55361e;color:#ffc17e;font:8px var(--mono)}
 .admin-topic-state.done{background:#154537;color:#8be0bd}
 .admin-detail{padding:18px}
 .admin-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #29405d}
@@ -224,6 +224,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .admin-badge{font-size:8px;padding:7px 9px}
   .admin-preview-banner{font-size:9px}
   .admin-detail-top{display:block}
+  .admin-email-state{flex-wrap:wrap}
   .admin-detail-state{display:inline-block;margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
