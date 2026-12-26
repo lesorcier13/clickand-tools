@@ -18,7 +18,7 @@
       titleLabel:"Titre de la question",titlePlaceholder:"Résumez votre question en quelques mots",
       questionLabel:"Votre question",questionPlaceholder:"Décrivez votre besoin ou le problème rencontré…",
       emailLabel:"Adresse e-mail (facultative)",emailPlaceholder:"vous@exemple.fr",
-      emailHelp:"Pour recevoir une notification lorsqu'une réponse sera publiée.",
+      emailHelp:"Pour recevoir une notification lorsqu'une réponse sera publiée.", emailConsent:"J'accepte de recevoir un e-mail lorsque Click&Team répondra à ma question. Cette adresse ne sera utilisée que pour cette notification.", emailConsentRequired:"Cochez l'accord de notification pour recevoir une réponse par e-mail, ou laissez l'adresse e-mail vide.",
       emailPrivate:"Votre adresse restera privée. Elle ne sera jamais visible dans la discussion publique.",
       antiSpam:"La protection anti-robot sera activée ici lors de la mise en service.",
       publicConsent:"J'accepte que ma question soit publiée publiquement sous le nom « Visiteur ».",
@@ -62,7 +62,7 @@
       titleLabel:"Question title",titlePlaceholder:"Summarise your question in a few words",
       questionLabel:"Your question",questionPlaceholder:"Describe what you need or the issue you encountered…",
       emailLabel:"Email address (optional)",emailPlaceholder:"you@example.com",
-      emailHelp:"To receive a notification when a reply is published.",
+      emailHelp:"To receive a notification when a reply is published.", emailConsent:"I agree to receive an email when Click&Team replies. This address will only be used for that notification.", emailConsentRequired:"Tick the notification consent box to receive an email reply, or leave the email field empty.",
       emailPrivate:"Your email address will remain private. It will never appear in the public discussion.",
       antiSpam:"Anti-spam verification will appear here when the forum is connected.",
       publicConsent:"I agree to have my question published publicly under the name “Visitor”.",
@@ -177,15 +177,19 @@
       const category = document.getElementById("topicCategory");
       const consent = document.getElementById("publicConsent");
       const email = document.getElementById("visitorEmail");
+      const emailNotificationConsent = document.getElementById("emailNotificationConsent");
       const tool = document.getElementById("toolName");
-      const valid = tool.value.trim().length >= 1 && title.value.trim().length >= 5 && question.value.trim().length >= 10 && category.value && consent.checked && (!email.value || email.validity.valid);
+      const emailConsentValid = email.value.trim() ? emailNotificationConsent.checked : !emailNotificationConsent.checked;
+      const valid = tool.value.trim().length >= 1 && title.value.trim().length >= 5 && question.value.trim().length >= 10 && category.value && consent.checked && emailConsentValid && (!email.value || email.validity.valid);
       notice.hidden = false;
       notice.textContent = !valid
-        ? (!email.value || email.validity.valid ? translations[currentLang].formRequired : translations[currentLang].emailInvalid)
+        ? (!email.value || email.validity.valid
+            ? (emailConsentValid ? translations[currentLang].formRequired : translations[currentLang].emailConsentRequired)
+            : translations[currentLang].emailInvalid)
         : translations[currentLang].formDemoOnly;
       if (!valid) {
         notice.scrollIntoView({behavior:"smooth",block:"nearest"});
-        (!tool.value.trim() ? tool : (!category.value ? category : (!consent.checked ? consent : (!title.value.trim() ? title : question)))).focus();
+        (!tool.value.trim() ? tool : (!category.value ? category : (!consent.checked ? consent : (!emailConsentValid ? (emailNotificationConsent.checked ? email : emailNotificationConsent) : (!title.value.trim() ? title : question))))).focus();
       }
     });
   }
