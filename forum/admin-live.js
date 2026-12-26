@@ -85,7 +85,9 @@
   }
   function renderTopicList() {
     const list=document.getElementById("adminTopicList");
+    const count=document.getElementById("adminListCount");
     list.replaceChildren();
+    count.textContent=topicList.length+" SUJET"+(topicList.length>1?"S":"");
     if(!topicList.length){
       list.append(makeText("p","admin-footnote",labels.noTopics));
       return;
@@ -106,8 +108,6 @@
       button.addEventListener("click",()=>loadTopic(topic.publicId));
       list.append(button);
     }
-    const count=document.getElementById("adminListCount");
-    count.textContent=topicList.length+" SUJET"+(topicList.length>1?"S":"");
   }
   function updateStats() {
     const publicTopics=topicList.filter(topic=>topic.status==="published");
