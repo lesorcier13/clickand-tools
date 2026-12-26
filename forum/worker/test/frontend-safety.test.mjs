@@ -64,5 +64,5 @@ test("public question submit waits for Turnstile, publication consent and email 
   assert.match(publicClient, /submitFields\.publicConsent\?\.checked/);
   assert.match(publicClient, /emailConsentValid/);
   assert.match(publicClient, /field\?\.addEventListener\("change", updateSubmitState\)/);
-  assert.match(publicClient, /callback:\(token\)=>\{ turnstileToken = token; setTurnstileStatus\("\"); updateSubmitState\(\); \}/);
+  assert.ok(publicClient.includes('callback:(token)=>{ turnstileToken = token; setTurnstileStatus(""); updateSubmitState(); }'));
 });
