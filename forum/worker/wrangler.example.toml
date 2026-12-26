@@ -13,6 +13,11 @@ database_name = "clickteam-forum"
 database_id = "REPLACE_WITH_DATABASE_ID"
 migrations_dir = "migrations"
 
+# Disable persisted Worker invocation logs by default. The application does not need
+# persistent request logs; its own log messages are deliberately generic.
+[observability]
+enabled = false
+
 [triggers]
 crons = ["*/5 * * * *"]
 
