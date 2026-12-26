@@ -23,9 +23,13 @@
 - [x] Relier la carte « Poser une question » de l'accueil à l'espace public.
 - [x] Prévoir les états « en attente » et « réponse publiée » dans les discussions de démonstration.
 - [x] Prévoir le retour à la ligne, les hauteurs adaptatives et les règles responsive.
+- [x] Ajouter le client public relié à l'API et à Turnstile, avec mode démonstration tant que l'URL Worker reste vide.
+- [x] Ajouter une page d'administration distincte avec connexion Bearer, liste des sujets, réponses et commandes de gestion.
+- [x] Isoler le mode réel du script de démonstration pour éviter l'écrasement des sujets après un changement FR/EN.
 - [x] Implémenter les routes principales du Worker (source non déployée).
 - [x] Vérifier la syntaxe JavaScript du Worker et du formulaire.
 - [x] Exécuter la migration et tester les suppressions en cascade dans SQLite local.
+- [ ] Renseigner l'URL du Worker et la clé publique Turnstile dans `forum/config.js` après déploiement de développement.
 - [ ] Tester les routes HTTP sur un environnement Worker de développement avec D1.
 - [ ] Tester le chiffrement/déchiffrement AES-GCM dans l'environnement Worker.
 - [ ] Tester Turnstile sur un domaine réel.
