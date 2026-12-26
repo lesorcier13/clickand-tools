@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS private_contacts (
     email_ciphertext        TEXT NOT NULL,
     email_iv                TEXT NOT NULL,
     encryption_key_version  INTEGER NOT NULL DEFAULT 1,
-    notification_consent    INTEGER NOT NULL DEFAULT 1
+    notification_consent    INTEGER NOT NULL DEFAULT 0
                             CHECK (notification_consent IN (0, 1)),
     created_at              INTEGER NOT NULL,
     FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE CASCADE
@@ -69,3 +69,11 @@ CREATE TABLE IF NOT EXISTS notification_jobs (
 
 CREATE INDEX IF NOT EXISTS idx_notification_jobs_pending
     ON notification_jobs(status, created_at ASC);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+    bucket_key      TEXT PRIMARY KEY,
+    window_start    INTEGER NOT NULL,
+    hit_count       INTEGER NOT NULL,
+    expires_at      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rate_limits_expiry ON rate_limits(expires_at);
