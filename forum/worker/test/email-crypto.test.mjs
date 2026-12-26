@@ -1,8 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomBytes, webcrypto } from "node:crypto";
-
-globalThis.crypto = webcrypto;
+import { randomBytes } from "node:crypto";
 const { encryptEmail, decryptEmail } = await import("../src/email-crypto.js");
 
 function key() {
