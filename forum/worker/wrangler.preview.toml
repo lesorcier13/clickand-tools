@@ -6,6 +6,7 @@ compatibility_date = "2026-12-26"
 CORS_ORIGIN = "https://clickteam-preview.pages.dev"
 PUBLIC_SITE_URL = "https://clickteam-preview.pages.dev/"
 FROM_NAME = "Click&Team Preview"
+EMAIL_ENCRYPTION_KEY_VERSION = "1"
 FROM_EMAIL = "lesorcier013@gmail.com"
 ADMIN_NOTIFICATION_EMAIL = "lesorcier013@gmail.com"
 
