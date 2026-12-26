@@ -8,6 +8,8 @@
   <meta name="description" content="Espace public de questions et réponses Click&Team.">
   <title>Questions & réponses — Click&Team</title>
   <link rel="stylesheet" href="forum.css?v=preview-1">
+  <script src="config.js?v=preview-1" defer></script>
+  <script src="forum-live.js?v=preview-1" defer></script>
   <script src="forum.js?v=preview-1" defer></script>
 </head>
 <body class="public-page" data-page="public">
@@ -135,7 +137,7 @@
             <span data-i18n="emailConsent">J'accepte de recevoir un e-mail lorsque Click&Team répondra à ma question. Cette adresse ne sera utilisée que pour cette notification.</span>
           </label>
           <div class="email-private wide"><span aria-hidden="true">◆</span><span data-i18n="emailPrivate">Votre adresse restera privée. Elle ne sera jamais visible dans la discussion publique.</span></div>
-          <div class="anti-spam-placeholder wide" data-i18n="antiSpam">La protection anti-robot sera activée ici lors de la mise en service.</div>
+          <div class="anti-spam-placeholder wide" id="turnstile-container" data-i18n="antiSpam">La protection anti-robot sera activée ici lors de la mise en service.</div>
           <label class="consent-line wide"><input type="checkbox" id="publicConsent" required><span data-i18n="publicConsent">J'accepte que ma question soit publiée publiquement sous le nom « Visiteur ».</span></label>
           <p class="privacy-reminder wide" data-i18n="publicReminder">Ne publiez aucune donnée personnelle ou information confidentielle dans le texte de votre question.</p>
           <button class="form-submit wide" type="submit" data-i18n="submitQuestion">PUBLIER LA QUESTION</button>
