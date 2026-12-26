@@ -100,13 +100,19 @@ h1 { margin: 0; color: var(--text); font-size: clamp(58px, 8vw, 82px); line-heig
 .tool-card:hover { border-color: var(--accent); background: #fffaf6; transform: translateY(-2px); }
 .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
 .product-mark {
-  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px;
-  color: var(--accent); background: var(--accent-soft); font: 26px var(--font-mono);
+  position: relative; display: block; width: 58px; height: 58px;
+  border-radius: 9px; overflow: visible;
+}
+.product-mark img {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+  border: 1px solid #e2e8f0; border-radius: 9px;
 }
 .mark-pro { position: relative; }
-.mark-pro i { position: absolute; right: -9px; bottom: -5px; padding: 2px 4px; color: white; background: var(--ink); font: 8px var(--font-mono); font-style: normal; }
-.mark-pdf span { font-size: 13px; font-weight: 700; }
-.mark-replace span { font-size: 30px; }
+.mark-pro i {
+  position: absolute; right: -6px; bottom: -4px; z-index: 1;
+  padding: 2px 4px; color: white; background: var(--ink);
+  font: 8px var(--font-mono); font-style: normal;
+}
 .product-number { color: var(--accent); font: 11px var(--font-mono); letter-spacing: 1px; }
 .product-status { align-self: flex-start; margin-bottom: 9px; padding: 4px 7px; font: 9px var(--font-mono); letter-spacing: .8px; }
 .status-free { color: #166534; background: #dcfce7; }
