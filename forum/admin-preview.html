@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#071222">
+  <title>Administration — Click&Team</title>
+  <link rel="stylesheet" href="forum.css?v=preview-1">
+  <script src="forum.js?v=preview-1" defer></script>
+</head>
+<body class="admin-page" data-page="admin">
+  <a class="skip-link" href="#adminMain">Aller au contenu</a>
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <a class="admin-brand" href="../index.html"><span class="admin-brand-mark">⚡</span><span>Click&Team<small>ADMINISTRATION</small></span></a>
+      <div class="admin-top-right">
+        <span class="admin-badge" data-i18n="adminPrivate">ESPACE PRIVÉ</span>
+        <span class="admin-badge online" data-i18n="adminPreview">APERÇU</span>
+        <div class="forum-lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button><span>/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-preview-banner" role="note"><strong data-i18n="adminDemoTitle">MAQUETTE INTERNE —</strong> <span data-i18n="adminDemoText">données fictives, aucune connexion sécurisée ni publication réelle. Cette page ne doit pas être ouverte au public en l'état.</span></div>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <p class="sidebar-label" data-i18n="adminNavigation">NAVIGATION</p>
+      <nav class="admin-nav" aria-label="Administration">
+        <a href="#adminStats" data-i18n="adminDashboard">Tableau de bord</a>
+        <a href="#adminQuestions" class="active" aria-current="page" data-i18n="adminQuestions">Questions</a>
+        <a href="#adminReply" data-i18n="adminReplies">Réponses</a>
+        <a href="#adminSettings" data-i18n="adminSettings">Paramètres</a>
+      </nav>
+      <div class="sidebar-session"><strong data-i18n="adminSessionDemo">◈ Session de démonstration</strong><small data-i18n="adminSessionInfo">Connexion réelle à configurer avant toute ouverture.</small></div>
+    </aside>
+
+    <main class="admin-main" id="adminMain">
+      <div class="admin-page-heading">
+        <h1 data-i18n="adminTitle">Questions & réponses</h1>
+        <p data-i18n="adminSubtitle">Gérez les sujets publics et répondez aux visiteurs depuis un espace privé.</p>
+      </div>
+
+      <section class="admin-stats" id="adminStats" aria-label="Statistiques d'exemple">
+        <article class="admin-stat"><span data-i18n="statTopics">SUJETS PUBLICS</span><strong>12</strong><small data-i18n="statTotal">au total</small></article>
+        <article class="admin-stat"><span data-i18n="statPending">À TRAITER</span><strong>3</strong><small data-i18n="statAwaiting">en attente de réponse</small></article>
+        <article class="admin-stat"><span data-i18n="statReplies">RÉPONSES PUBLIÉES</span><strong>9</strong><small data-i18n="statInThreads">dans les discussions</small></article>
+      </section>
+
+      <section class="admin-panels">
+        <section class="admin-panel" id="adminQuestions" aria-labelledby="adminListHeading">
+          <div class="admin-panel-head"><h2 id="adminListHeading" data-i18n="adminListTitle">QUESTIONS À TRAITER</h2><span data-i18n="adminPendingCount">3 EN ATTENTE</span></div>
+          <div class="admin-topic-list" id="adminTopicList">
+            <button type="button" class="admin-topic-button" data-topic="pdf" aria-pressed="true">
+              <span class="admin-topic-state" data-i18n="statusToReply">À RÉPONDRE</span>
+              <strong data-i18n="sampleTopic1">Installation de Click&PDF</strong>
+              <small>Visiteur · Aujourd'hui · 09:42</small><span class="admin-topic-tag">Click&PDF</span>
+            </button>
+            <button type="button" class="admin-topic-button" data-topic="search" aria-pressed="false">
+              <span class="admin-topic-state done" data-i18n="statusAnswered">RÉPONSE PUBLIÉE</span>
+              <strong data-i18n="sampleTopic2">Recherche dans les présentations</strong>
+              <small>Visiteur · Hier · 16:18</small><span class="admin-topic-tag">Click&Search Pro</span>
+            </button>
+            <button type="button" class="admin-topic-button" data-topic="replace" aria-pressed="false">
+              <span class="admin-topic-state" data-i18n="statusToReply">À RÉPONDRE</span>
+              <strong data-i18n="sampleTopic3">Remplacer un attribut sur plusieurs plans</strong>
+              <small>Visiteur · 24 déc. · 11:06</small><span class="admin-topic-tag">Click&Replace</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="adminDetailHeading">
+          <div class="admin-panel-head"><h2 id="adminDetailHeading" data-i18n="adminDetailLabel">DÉTAIL DU SUJET</h2><span id="adminDetailStatus" data-i18n="statusToReply">À RÉPONDRE</span></div>
+          <div class="admin-detail">
+            <div class="admin-detail-top">
+              <div><h3 id="adminThreadTitle">Installation de Click&PDF</h3><div class="admin-detail-meta"><span id="adminToolName">Outil concerné : Click&PDF</span> · <span data-i18n="adminCreated">Créé le 26 décembre 2026 à 09:42</span></div></div>
+              <span class="admin-detail-state" data-i18n="adminReplyNeeded">À RÉPONDRE</span>
+            </div>
+
+            <article class="admin-message">
+              <div class="admin-message-head"><span class="admin-message-avatar">V</span><span><strong>Visiteur</strong><small data-i18n="adminPublicQuestion">Question publique</small></span></div>
+              <p id="adminQuestionText">Bonjour, est-il possible d’utiliser un gabarit différent selon le dossier de dessins ?</p>
+            </article>
+
+            <div class="admin-email-state"><span data-i18n="adminEmailActive">◆ Notification e-mail activée</span><span data-i18n="adminEmailHidden">Adresse privée et masquée</span></div>
+
+            <div class="admin-reply" id="adminReply">
+              <label for="adminReplyText" data-i18n="adminReplyLabel">VOTRE RÉPONSE PUBLIQUE</label>
+              <textarea id="adminReplyText" maxlength="12000" placeholder="Rédigez votre réponse ici…" data-i18n-placeholder="adminReplyPlaceholder"></textarea>
+            </div>
+            <div class="admin-detail-actions">
+              <div class="admin-action-group">
+                <button class="admin-button" type="button" disabled data-i18n="adminHide">MASQUER</button>
+                <button class="admin-button" type="button" disabled data-i18n="adminDelete">SUPPRIMER</button>
+              </div>
+              <div class="admin-action-group">
+                <button class="admin-button" type="button" id="adminPreviewReply" data-i18n="adminPreviewButton">PRÉVISUALISER</button>
+                <button class="admin-button primary" type="button" disabled title="API non connectée" data-i18n="adminPublish">PUBLIER LA RÉPONSE</button>
+              </div>
+            </div>
+            <div class="admin-reply-preview" id="adminReplyPreview" role="status" hidden></div>
+            <p class="admin-footnote" id="adminSettings" data-i18n="adminSettingsFootnote">Les actions de gestion seront activées après connexion de l'API et sécurisation de l'accès administrateur.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
