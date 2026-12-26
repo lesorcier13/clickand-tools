@@ -1,65 +1,102 @@
-# Liste de préparation avant mise en service
+# Audit et préparation de mise en production — Click&Team
 
-## Déjà préparé
+> État arrêté après les tests sur la prévisualisation. La mise en production n'est ni autorisée ni réalisée. Les cases [x] correspondent à des éléments vérifiés par le code ou par les essais manuels Preview ; [ ] indique un travail restant.
 
-- [x] Architecture gratuite Cloudflare Workers + D1, Turnstile et Brevo.
-- [x] Modèle de données D1 initial.
-- [x] Séparation entre contenus publics et e-mails privés.
-- [x] Contrat des routes publiques et privées.
-- [x] Règle de session d'administration côté serveur.
-- [x] Contrôles de validation et de notification documentés.
-- [x] Exigences de mise en page : aucun débordement, textes longs et mobile.
-- [x] Syntaxe du schéma SQL vérifiée localement avec SQLite.
-- [x] Colonne catégorie ajoutée au modèle D1 et aux réponses API.
-- [x] Migration D1 nettoyée : pas de modification de `PRAGMA foreign_keys`.
-- [x] Consentement distinct et facultatif pour la notification e-mail.
-- [x] Honeypot ajouté au formulaire et masqué visuellement.
-- [x] Authentification documentée avec jeton Bearer temporaire, hashé en base.
-- [x] File de notifications avec réservation atomique, tentatives limitées et récupération des traitements interrompus après 15 minutes.
-- [x] Configuration Worker de départ avec journaux d'observabilité persistants désactivés.
-- [x] Guide de configuration imposant la création D1 avec juridiction `eu`.
+## Infrastructure Preview opérationnelle
 
-## À réaliser dans la branche de prévisualisation
+- [x] Site Cloudflare Pages isolé : clickteam-preview.pages.dev.
+- [x] Worker Preview distinct : clickteam-forum-api-preview.
+- [x] D1 Preview distinct : clickteam-forum-preview, juridiction EU.
+- [x] Migration initiale appliquée.
+- [x] Liaison Worker-D1 vérifiée.
+- [x] CORS limité à l'origine Pages Preview.
+- [x] Secrets d'administration, HMAC, chiffrement et Turnstile présents dans Cloudflare.
+- [x] Brevo API REST configurée sur le Worker Preview.
+- [x] Cron Preview toutes les cinq minutes ; journaux persistants Worker désactivés.
+- [x] Commandes npm par défaut modifiées pour cibler explicitement Preview.
 
-- [x] Construire la page publique des sujets et le formulaire de démonstration bilingue.
-- [x] Construire la maquette du tableau de bord privé d'administration.
-- [x] Relier la carte « Poser une question » de l'accueil à l'espace public.
-- [x] Prévoir les états « en attente » et « réponse publiée » dans les discussions de démonstration.
-- [x] Prévoir le retour à la ligne, les hauteurs adaptatives et les règles responsive.
-- [x] Ajouter le client public relié à l'API et à Turnstile, avec mode démonstration tant que l'URL Worker reste vide.
-- [x] Ajouter une page d'administration distincte avec connexion Bearer, liste des sujets, réponses et commandes de gestion.
-- [x] Isoler le mode réel du script de démonstration pour éviter l'écrasement des sujets après un changement FR/EN.
-- [x] Implémenter les routes principales du Worker (source non déployée).
-- [x] Vérifier la syntaxe JavaScript du Worker et du formulaire.
-- [x] Exécuter la migration et tester les suppressions en cascade dans SQLite local.
-- [ ] Renseigner l'URL du Worker et la clé publique Turnstile dans `forum/config.js` après déploiement de développement.
-- [ ] Tester les routes HTTP sur un environnement Worker de développement avec D1.
-- [ ] Tester le chiffrement/déchiffrement AES-GCM dans l'environnement Worker.
-- [ ] Tester Turnstile sur un domaine réel.
-- [ ] Tester les notifications Brevo et leur reprise en cas d'échec, y compris le scénario de reprise pouvant produire un doublon si Brevo a accepté l'e-mail avant une interruption.
-- [ ] Effectuer les essais de sécurité et d'affichage dans un navigateur sur mobile/ordinateur.
+## Parcours fonctionnels validés manuellement
 
-## Configuration à effectuer avec le propriétaire des comptes
+- [x] Création d'une question publique avec Turnstile.
+- [x] Affichage de la question dans le tableau de bord administrateur.
+- [x] Connexion administrateur et session protégée.
+- [x] Rédaction et publication d'une réponse officielle.
+- [x] Affichage de la réponse sur la page publique.
+- [x] Masquage d'un sujet et disparition du flux public.
+- [x] Rétablissement d'un sujet masqué.
+- [x] Suppression d'un sujet de test.
+- [x] Notification administrateur par Brevo à l'arrivée d'une question.
+- [x] Notification visiteur après réponse et consentement.
+- [x] Correction de la récupération des champs e-mail chiffrés avant déchiffrement.
+- [x] Adresse e-mail absente de l'interface d'administration et du flux public.
+- [x] Textes utilisateur rendus comme texte brut côté navigateur.
 
-Aucune clé secrète ne doit être communiquée dans une conversation ni ajoutée à Git.
+## Correctifs récents sur la branche Preview
 
-- [ ] Compte Cloudflare et espace de déploiement Worker.
-- [ ] Base D1 créée et migration appliquée.
-- [ ] Clés publique et secrète Turnstile.
-- [ ] Secrets Worker : secret d'administration/session, clé de chiffrement, clé API Brevo, adresse de notification administrateur et adresse d'expédition vérifiée.
-- [ ] Vérification du nom de domaine et des paramètres DNS nécessaires à l'expédition des e-mails.
+- [x] Correction des noms de colonnes e-mail utilisés par le traitement des notifications visiteur.
+- [x] Mise à jour immédiate du compteur admin après suppression, même lorsque la liste devient vide.
+- [x] Désactivation du bouton d'envoi après expiration ou erreur du jeton Turnstile.
+- [x] Commentaire du format PBKDF2 aligné sur 100 000 itérations.
 
-## Décisions à finaliser avant ouverture publique
+## Tests techniques et sécurité encore à réaliser
 
-- [ ] Durée de conservation des adresses e-mail privées.
-- [ ] Procédure de suppression d'une question et de ses données personnelles.
-- [ ] Autoriser ou non les visiteurs à ajouter un message après leur question initiale.
-- [ ] Adresse de notification de l'administrateur et adresse d'expédition Brevo.
-- [ ] Vérifier et compléter les mentions d'information et la politique de confidentialité.
+- [ ] Exécuter npm run check après installation des dépendances sur un environnement local.
+- [ ] Tests automatisés des routes API et de leurs codes HTTP.
+- [ ] Vérifier toutes les routes admin sans jeton, avec jeton invalide, expiré et révoqué.
+- [ ] Tests négatifs Turnstile, honeypot et limites de fréquence.
+- [ ] Tests XSS/HTML, caractères spéciaux, longues chaînes et charge maximale.
+- [ ] Tests d'échec Brevo, reprises, cinq tentatives et scénario de doublon.
+- [ ] Vérifier les notifications lorsque l'adresse est absente ou sans consentement.
+- [ ] Vérifier les suppressions en cascade dans la D1 distante Preview.
+- [ ] Contrôle des en-têtes HTTP de sécurité et politique CSP adaptée au véritable hébergeur HTML.
+- [ ] Test d'affichage mobile réel (petits écrans) sur page publique et administration.
+- [ ] Vérification d'accessibilité clavier, focus, contrastes et lecteur d'écran.
+- [ ] Vérifier les filtres et le comportement avec plus de 30 sujets publics / plus de 100 sujets administrateur.
 
-## Garde-fous de publication
+## Sécurité à renforcer avant production
 
-- Aucun déploiement vers le site public sans autorisation explicite.
-- Aucun changement sur la branche `main` pendant la phase de développement.
-- Les maquettes et données de démonstration doivent être clairement signalées comme fictives.
-- Ne jamais inclure de secret, adresse e-mail privée ou vraie donnée de visiteur dans les captures d'écran.
+- [ ] Remplacer ou renforcer PBKDF2-HMAC-SHA256 à 100 000 itérations, inférieur au niveau recommandé par OWASP ; choisir une solution compatible Workers et la tester avant migration du hash.
+- [ ] Retirer les diagnostics temporaires de vérification du mot de passe une fois l'audit terminé.
+- [ ] Déplacer ADMIN_NOTIFICATION_EMAIL d'une variable non chiffrée vers un secret Worker ; retirer l'adresse privée des fichiers suivis par Git.
+- [ ] Ajouter des tests automatisés de régression et d'intégration.
+- [ ] Définir une procédure sûre de rotation des secrets et du mot de passe administrateur.
+- [ ] Prévoir un mécanisme de surveillance des files d'e-mails en échec.
+
+## Limites fonctionnelles à arbitrer
+
+- [ ] Ajouter pagination ou chargement progressif côté public (l'API renvoie 30 sujets par page, mais l'interface ne charge actuellement que la première page).
+- [ ] Ajouter pagination/filtres côté admin (l'API renvoie au plus 100 sujets ; pas de pagination admin actuelle).
+- [ ] Décider du rôle réel des onglets Réponses et Paramètres de l'administration, qui ne sont pas encore des modules fonctionnels autonomes.
+- [ ] Décider si les visiteurs pourront ajouter des messages complémentaires après la question initiale.
+- [ ] Décider si les pages de discussions doivent rester noindex,nofollow ou être indexables pour le référencement.
+
+## Confidentialité, mentions légales et délivrabilité — bloquant
+
+- [ ] Compléter l'identité et les coordonnées du responsable de traitement / éditeur.
+- [ ] Finaliser les mentions légales adaptées à la situation juridique réelle de l'éditeur et à l'hébergement retenu.
+- [ ] Définir et publier les bases légales, finalités, destinataires et durées de conservation.
+- [ ] Définir une procédure opérationnelle d'accès/effacement des questions et adresses e-mail.
+- [ ] Vérifier la configuration réelle de GoatCounter et sa conformité au régime retenu ; documenter les mesures.
+- [ ] Vérifier les informations sur les polices Google Fonts ou envisager leur hébergement local.
+- [ ] Authentifier un domaine d'expédition Brevo (SPF/DKIM/DMARC). L'expéditeur Gmail actuel a des avertissements DKIM/DMARC.
+- [ ] Vérifier le contenu final des versions FR et EN de la politique de confidentialité.
+- [ ] Faire relire les mentions d'information et le dispositif de collecte avant ouverture publique.
+
+## Préparation de la mise en production — après accord explicite seulement
+
+- [ ] Revue fichier par fichier des différences entre main et la branche Preview ; ne pas fusionner les 109 commits de la branche en bloc.
+- [ ] Déterminer le périmètre exact des fichiers du site principal à transférer, séparément des fichiers du forum.
+- [ ] Créer une configuration de production distincte, sans reprendre les secrets Preview.
+- [ ] Vérifier la sauvegarde et le plan de retour arrière de la D1 de production.
+- [ ] Configurer secrets, expéditeur et Cron de production après validation juridique/sécurité.
+- [ ] Déployer le Worker de production dans une fenêtre contrôlée.
+- [ ] Relier les pages publiques de production à l'API réelle.
+- [ ] Effectuer les tests de fumée sur le site réel, sans injecter de données personnelles de visiteurs.
+- [ ] Autorisation explicite du propriétaire avant toute modification de main, du Worker réel, de D1 ou du site public.
+
+## Garde-fous
+
+- Aucun secret dans GitHub, le JavaScript public, les captures d'écran ou les conversations.
+- Aucun déploiement public sans accord explicite.
+- Ne jamais confondre wrangler.preview.toml et wrangler.toml.
+- La prévisualisation reste l'environnement de référence pour les prochaines évolutions.
