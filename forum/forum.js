@@ -23,7 +23,7 @@
       antiSpam:"La protection anti-robot sera activée ici lors de la mise en service.",
       publicConsent:"J'accepte que ma question soit publiée publiquement sous le nom « Visiteur ».",
       publicReminder:"Ne publiez aucune donnée personnelle ou information confidentielle dans le texte de votre question.",
-      submitQuestion:"PUBLIER LA QUESTION",publicFooter:"Click&Team · Espace public de questions-réponses",
+      submitQuestion:"PUBLIER LA QUESTION",awaitingReply:"Click&Team n'a pas encore publié de réponse. La réponse apparaîtra ici dans cette discussion.",publicFooter:"Click&Team · Espace public de questions-réponses",
       privacyLink:"Confidentialité et informations",formDemoOnly:"Aucune question n'a été envoyée. Ceci est une simulation de l'interface.",
       formRequired:"Veuillez remplir les champs obligatoires et accepter la publication publique.",
       emailInvalid:"Vérifiez le format de l'adresse e-mail.",
@@ -67,7 +67,7 @@
       antiSpam:"Anti-spam verification will appear here when the forum is connected.",
       publicConsent:"I agree to have my question published publicly under the name “Visitor”.",
       publicReminder:"Do not include personal data or confidential information in your question.",
-      submitQuestion:"PUBLISH QUESTION",publicFooter:"Click&Team · Public questions and answers",
+      submitQuestion:"PUBLISH QUESTION",awaitingReply:"Click&Team has not published a reply yet. A reply will appear here in this discussion.",publicFooter:"Click&Team · Public questions and answers",
       privacyLink:"Privacy and information",formDemoOnly:"No question was sent. This is an interface simulation.",
       formRequired:"Complete the required fields and accept public publication.",
       emailInvalid:"Please check the email address format.",
@@ -154,7 +154,8 @@
     document.getElementById("threadDate").textContent = item.date;
     document.getElementById("threadQuestion").textContent = item.question[currentLang];
     document.getElementById("threadReply").textContent = item.reply[currentLang];
-    document.getElementById("threadAnswer").hidden = item.status !== "answered" && id === "replace";
+    document.getElementById("threadAnswer").hidden = item.status !== "answered";
+    document.getElementById("threadAwaiting").hidden = item.status === "answered";
     const status = document.getElementById("threadStatus");
     status.textContent = item.status === "answered" ? translations[currentLang].answeredStatus : (currentLang === "fr" ? "EN ATTENTE DE RÉPONSE" : "AWAITING REPLY");
     document.querySelectorAll("#publicTopicList [data-topic]").forEach((button) => {
@@ -176,14 +177,15 @@
       const category = document.getElementById("topicCategory");
       const consent = document.getElementById("publicConsent");
       const email = document.getElementById("visitorEmail");
-      const valid = title.value.trim().length >= 5 && question.value.trim().length >= 10 && category.value && consent.checked && (!email.value || email.validity.valid);
+      const tool = document.getElementById("toolName");
+      const valid = tool.value.trim().length >= 1 && title.value.trim().length >= 5 && question.value.trim().length >= 10 && category.value && consent.checked && (!email.value || email.validity.valid);
       notice.hidden = false;
       notice.textContent = !valid
         ? (!email.value || email.validity.valid ? translations[currentLang].formRequired : translations[currentLang].emailInvalid)
         : translations[currentLang].formDemoOnly;
       if (!valid) {
         notice.scrollIntoView({behavior:"smooth",block:"nearest"});
-        (!category.value ? category : (!consent.checked ? consent : (!title.value.trim() ? title : question))).focus();
+        (!tool.value.trim() ? tool : (!category.value ? category : (!consent.checked ? consent : (!title.value.trim() ? title : question)))).focus();
       }
     });
   }
