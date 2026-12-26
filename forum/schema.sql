@@ -56,8 +56,9 @@ CREATE TABLE IF NOT EXISTS notification_jobs (
     event_type          TEXT NOT NULL
                         CHECK (event_type IN ('new_question_admin', 'new_reply_visitor')),
     status              TEXT NOT NULL DEFAULT 'pending'
-                        CHECK (status IN ('pending', 'sent', 'failed')),
+                        CHECK (status IN ('pending', 'processing', 'sent', 'failed')),
     attempts            INTEGER NOT NULL DEFAULT 0,
+    processing_at       INTEGER,
     provider_message_id TEXT,
     last_error_code     TEXT,
     created_at          INTEGER NOT NULL,
