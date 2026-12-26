@@ -241,3 +241,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+.environment-preview-banner{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 16px;background:#fff7ed;border-bottom:1px solid #fed7aa;color:#9a3412;text-align:center;font:10px/1.5 var(--mono);letter-spacing:.2px}
+.environment-preview-banner strong{font-weight:700}
+@media(max-width:520px){.environment-preview-banner{gap:4px;padding:8px 12px;font-size:9px}}
