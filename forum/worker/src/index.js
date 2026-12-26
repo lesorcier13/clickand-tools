@@ -331,24 +331,33 @@ async function getPublicTopic(request, env, publicId) {
 }
 
 async function createAdminSession(request, env) {
-  if (!await rateAllowed(request, env, "admin-login", 6, LOGIN_WINDOW_SECONDS)) {
-    return respond(request, env, { error: "rate_limited" }, 429);
+  let stage = "rate_limit";
+  try {
+    if (!await rateAllowed(request, env, "admin-login", 6, LOGIN_WINDOW_SECONDS)) {
+      return respond(request, env, { error: "rate_limited" }, 429);
+    }
+    stage = "read_credentials";
+    const body = await readJson(request);
+    if (!body || typeof body.password !== "string" || body.password.length < 1 || body.password.length > 512) {
+      return respond(request, env, { error: "invalid_credentials" }, 401);
+    }
+    stage = "verify_password";
+    if (!env.ADMIN_PASSWORD_HASH || !await verifyPassword(body.password, env.ADMIN_PASSWORD_HASH)) {
+      return respond(request, env, { error: "invalid_credentials" }, 401);
+    }
+    stage = "create_session";
+    const token = randomToken(32);
+    const sessionHash = await sha256Hex(token);
+    const now = Math.floor(Date.now() / 1000);
+    const expiresAt = now + SESSION_SECONDS;
+    await env.DB.prepare(
+      "INSERT INTO admin_sessions (session_hash, created_at, expires_at) VALUES (?, ?, ?)"
+    ).bind(sessionHash, now, expiresAt).run();
+    return respond(request, env, { success: true, token, expiresAt }, 200);
+  } catch (error) {
+    console.error("forum_admin_session_failure", stage, error instanceof Error ? error.name : "UnknownError");
+    throw error;
   }
-  const body = await readJson(request);
-  if (!body || typeof body.password !== "string" || body.password.length < 1 || body.password.length > 512) {
-    return respond(request, env, { error: "invalid_credentials" }, 401);
-  }
-  if (!env.ADMIN_PASSWORD_HASH || !await verifyPassword(body.password, env.ADMIN_PASSWORD_HASH)) {
-    return respond(request, env, { error: "invalid_credentials" }, 401);
-  }
-  const token = randomToken(32);
-  const sessionHash = await sha256Hex(token);
-  const now = Math.floor(Date.now() / 1000);
-  const expiresAt = now + SESSION_SECONDS;
-  await env.DB.prepare(
-    "INSERT INTO admin_sessions (session_hash, created_at, expires_at) VALUES (?, ?, ?)"
-  ).bind(sessionHash, now, expiresAt).run();
-  return respond(request, env, { success: true, token, expiresAt }, 200);
 }
 async function verifyPassword(password, encodedHash) {
   // Format: pbkdf2_sha256$210000$base64url-salt$base64url-derived-key
