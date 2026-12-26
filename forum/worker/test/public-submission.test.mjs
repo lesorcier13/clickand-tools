@@ -83,6 +83,19 @@ test("visitor email without notification consent is rejected before Turnstile or
   assert.equal(DB.batches.length, 0);
 });
 
+test("public question is rejected when explicit publication consent is missing", async () => {
+  const DB = makeDb();
+  const response = await worker.fetch(submission({
+    publicConsent: false,
+    email: "",
+    emailNotificationConsent: false
+  }), environment(DB));
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "validation_failed" });
+  assert.equal(DB.batches.length, 0);
+});
+
 test("valid submission verifies Turnstile, encrypts the visitor email and returns no private address", async () => {
   const DB = makeDb();
   const originalFetch = globalThis.fetch;
