@@ -481,7 +481,7 @@ async function processPendingNotifications(env) {
         if (!recipient) throw new Error("ADMIN_NOTIFICATION_EMAIL_MISSING");
         subject = "Nouvelle question sur Click&Team";
         textBody = "Une nouvelle question a été publiée.\n\nOutil : " + job.toolName +
-          "\nCatégorie : " + job.category + "\nCatégorie : " + job.category + "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
+          "\nCatégorie : " + job.category + "\nSujet : " + job.title + "\n\n" + job.question + "\n\nDiscussion : " + link;
         htmlBody = "<p>Une nouvelle question a été publiée.</p><p><strong>Outil :</strong> " +
           escapeHtml(job.toolName) + "<br><strong>Catégorie :</strong> " + escapeHtml(job.category) +
           "<br><strong>Sujet :</strong> " + escapeHtml(job.title) +
