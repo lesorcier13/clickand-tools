@@ -1,3 +1,4 @@
+.skip-link{position:absolute;top:8px;left:8px;z-index:50;transform:translateY(-160%);padding:10px 14px;border:2px solid var(--orange);background:var(--navy);color:#fff;text-decoration:none;font:11px var(--mono)}.skip-link:focus{transform:translateY(0)}
 @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
