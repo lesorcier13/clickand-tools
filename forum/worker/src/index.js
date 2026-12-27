@@ -97,6 +97,10 @@ async function handleRequest(request, env) {
     if (request.method === "GET" && topicMatch) {
       return getAdminTopic(request, env, topicMatch[1]);
     }
+    const privateContactMatch = path.match(/^\/admin\/topics\/([A-Za-z0-9_-]{16,80})\/private-contact$/);
+    if (request.method === "DELETE" && privateContactMatch) {
+      return deletePrivateContact(env, privateContactMatch[1]);
+    }
     const replyMatch = path.match(/^\/admin\/topics\/([A-Za-z0-9_-]{16,80})\/replies$/);
     if (request.method === "POST" && replyMatch) {
       return createAdminReply(request, env, replyMatch[1]);
@@ -394,13 +398,14 @@ async function getAdminTopic(request, env, publicId) {
       "SELECT id, message_text AS message, created_at AS createdAt FROM replies WHERE topic_id = ? ORDER BY created_at ASC"
     ).bind(topic.id).all(),
     env.DB.prepare(
-      "SELECT 1 AS enabled FROM private_contacts WHERE topic_id = ? AND notification_consent = 1"
+      "SELECT 1 AS exists, notification_consent AS enabled FROM private_contacts WHERE topic_id = ?"
     ).bind(topic.id).first()
   ]);
   return respond(request, env, {
     topic: { publicId: topic.publicId, toolName: topic.toolName, category: topic.category, title: topic.title,
       question: topic.question, status: topic.status, author: "Visiteur",
-      createdAt: topic.createdAt, notificationEnabled: Boolean(pair[1]) },
+      createdAt: topic.createdAt, notificationEnabled: Boolean(pair[1] && pair[1].enabled),
+      privateContactExists: Boolean(pair[1]) },
     replies: (pair[0].results || []).map(row => ({
       id: row.id, author: "Click&Team", message: row.message, createdAt: row.createdAt
     }))
@@ -448,6 +453,24 @@ async function deleteTopic(request, env, publicId) {
   const result = await env.DB.prepare("DELETE FROM topics WHERE public_id = ?").bind(publicId).run();
   if (!result.meta || !result.meta.changes) return respond(request, env, { error: "not_found" }, 404);
   return respond(request, env, { success: true }, 200);
+}
+
+async function deletePrivateContact(env, publicId) {
+  const topic = await env.DB.prepare(
+    "SELECT id FROM topics WHERE public_id = ? AND status != 'deleted'"
+  ).bind(publicId).first();
+  if (!topic) return respond(null, env, { error: "not_found" }, 404);
+
+  // Remove queued visitor notifications before deleting the encrypted destination.
+  // An email already accepted by Brevo cannot be recalled.
+  await env.DB.batch([
+    env.DB.prepare(
+      "DELETE FROM notification_jobs WHERE topic_id = ? AND event_type = 'new_reply_visitor' " +
+      "AND status IN ('pending', 'processing')"
+    ).bind(topic.id),
+    env.DB.prepare("DELETE FROM private_contacts WHERE topic_id = ?").bind(topic.id)
+  ]);
+  return respond(null, env, { success: true }, 200);
 }
 
 function notificationErrorCode(error) {
