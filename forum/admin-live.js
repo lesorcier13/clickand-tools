@@ -29,6 +29,9 @@
     hideConfirm:"Masquer ce sujet de l'espace public ?",
     restoreConfirm:"Rendre ce sujet de nouveau public ?",
     deleteConfirm:"Supprimer définitivement ce sujet et ses données privées ? Cette action est irréversible.",
+    deletePrivateContactConfirm:"Supprimer définitivement l'adresse e-mail privée de ce visiteur ? La discussion publique sera conservée. Une notification déjà transmise à Brevo ne peut pas être rappelée.",
+    privateContactDeleted:"Adresse e-mail privée supprimée. La discussion publique est conservée.",
+    privateContactDeleteFailed:"Impossible de supprimer l'adresse e-mail privée.",
     hidden:"SUJET MASQUÉ",
     published:"SUJET PUBLIC",
     pending:"À RÉPONDRE",
@@ -136,6 +139,7 @@
     document.getElementById("adminStateChip").textContent="—";
     document.getElementById("adminConversation").replaceChildren(makeText("p","admin-footnote",labels.noTopics));
     document.getElementById("adminEmailEnabled").textContent=labels.noEmail;
+    document.getElementById("adminDeletePrivateContact").hidden=true;
     document.getElementById("adminReplyText").value="";
     document.getElementById("adminReplyText").disabled=true;
     document.getElementById("adminHideTopic").disabled=true;
@@ -202,6 +206,7 @@
       conversation.append(article);
     }
     document.getElementById("adminEmailEnabled").textContent=data.topic.notificationEnabled?labels.emailOn:labels.emailOff;
+    document.getElementById("adminDeletePrivateContact").hidden=!data.topic.privateContactExists;
     document.getElementById("adminReplyText").value="";
     document.getElementById("adminReplyText").disabled=data.topic.status!=="published";
     const isHidden=data.topic.status==="hidden";
@@ -237,7 +242,23 @@
   loginForm.addEventListener("submit",async event=>{
     event.preventDefault();
     event.stopImmediatePropagation();
-    if(!apiBase){showLoginNotice(labels.configuration,true);return;}
+    document.getElementById("adminDeletePrivateContact").addEventListener("click",async()=>{
+    if(!activeTopicId||!activeTopic||!activeTopic.privateContactExists)return;
+    if(!window.confirm(labels.deletePrivateContactConfirm))return;
+    const button=document.getElementById("adminDeletePrivateContact");
+    button.disabled=true;
+    try{
+      await apiFetch("/admin/topics/"+encodeURIComponent(activeTopicId)+"/private-contact",{method:"DELETE"});
+      await loadTopics(true);
+      showStatus(labels.privateContactDeleted,false);
+    }catch(_){
+      showStatus(labels.privateContactDeleteFailed,true);
+    }finally{
+      button.disabled=!activeTopic?.privateContactExists;
+    }
+  });
+
+  if(!apiBase){showLoginNotice(labels.configuration,true);return;}
     const password=document.getElementById("adminPassword").value;
     if(password.length<14){showLoginNotice("Le mot de passe doit comporter au moins 14 caractères.",true);return;}
     loginButton.disabled=true;
