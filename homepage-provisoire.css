@@ -172,3 +172,38 @@ main{background:#fff}
  .about p{font-size:11px}
  .footer{padding:13px 0}
 }
+
+/* Barre de contact persistante et finitions d'encadrement */
+html{background:#eaf0f7}
+body{width:100%;max-width:1600px;margin:0 auto;background:#fff;box-shadow:0 12px 40px rgba(8,27,52,.08)}
+.site-header{border-radius:20px 20px 0 0;margin:10px 10px 0;overflow:hidden}
+.site-header .nav{width:min(1240px,calc(100% - 56px))}
+.quick-links{
+ position:sticky;bottom:0;z-index:40;
+ width:100%;max-width:none;
+ padding:13px max(28px,calc((100% - 1240px)/2));
+ background:rgba(255,255,255,.94);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ border-top:1px solid rgba(207,220,237,.85);
+ box-shadow:0 -8px 24px rgba(12,35,65,.07);
+}
+.quick-card{background:rgba(255,255,255,.96)}
+.quick-card.community{background:linear-gradient(110deg,#fff8f1,#fff)}
+.about{margin-top:0}
+.footer{margin:0 10px 10px;border-radius:0 0 20px 20px;overflow:hidden}
+@media(max-width:800px){
+ .site-header{margin:6px 6px 0;border-radius:16px 16px 0 0}
+ .site-header .nav{width:calc(100% - 32px)}
+ .quick-links{padding:10px 16px;gap:10px}
+ .footer{margin:0 6px 6px;border-radius:0 0 16px 16px}
+}
+@media(max-width:560px){
+ .quick-links{grid-template-columns:1fr 1fr;padding:8px 10px;gap:8px}
+ .quick-card{min-height:58px;padding:8px 9px;gap:7px;border-radius:11px}
+ .quick-icon{width:30px;height:30px;font-size:19px}
+ .quick-card strong{font-size:12px}
+ .quick-card small{font-size:9px;line-height:1.2}
+ .quick-card b{width:22px;height:22px;font-size:15px}
+ .site-header{margin:4px 4px 0;border-radius:13px 13px 0 0}
+ .footer{margin:0 4px 4px;border-radius:0 0 13px 13px}
+}
