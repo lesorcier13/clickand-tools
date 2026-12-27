@@ -49,6 +49,18 @@ test("production public page contains no preview banner or demo discussion count
   assert.match(publicHtml, /data-i18n="publicCount">Chargement des discussions/);
 });
 
+test("production forum shows an unavailable state instead of stale demo content when the API fails", () => {
+  assert.match(publicClient, /function handleTopicsLoadFailure\(\)/);
+  assert.match(publicClient, /Discussions indisponibles/);
+  assert.match(publicClient, /INDISPONIBLE/);
+  assert.match(publicClient, /loadTopics\(\)\.catch\(\(\)=>\{ handleTopicsLoadFailure\(\)/);
+});
+
+test("public forum links to the published privacy information page", () => {
+  assert.match(publicHtml, /href="https:\/\/lesorcier13\.github\.io\/lesorcier013\.github\.io\//);
+  assert.doesNotMatch(publicHtml, /href="\.\.\/privacy\.html"/);
+});
+
 test("Turnstile failures are visibly announced and block submission", () => {
   assert.ok(publicClient.includes("script.onerror ="));
   assert.ok(publicClient.indexOf("antiSpamBox.replaceChildren();") < publicClient.indexOf("window.turnstile.render(antiSpamBox"));
