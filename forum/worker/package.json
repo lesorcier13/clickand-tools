@@ -1,0 +1,16 @@
+{
+  "name": "clickteam-forum-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check src/index.js && node --check ../admin-live.js && node --check ../forum-live.js && node --check ../forum.js && node --check scripts/create-admin-hash.mjs && node --check scripts/create-secrets.mjs && node --test test/*.test.mjs",
+    "d1:apply": "wrangler d1 migrations apply clickteam-forum-preview --remote --config wrangler.preview.toml",
+    "dev": "wrangler dev --config wrangler.preview.toml",
+    "deploy": "wrangler deploy --config wrangler.preview.toml",
+    "deploy:production": "wrangler deploy --config wrangler.toml",
+    "d1:list:production": "wrangler d1 migrations list clickteam-forum --remote --config wrangler.toml"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
