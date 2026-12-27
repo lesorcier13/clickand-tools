@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Espace public de questions et réponses Click&Team.">
+  <title>Questions & réponses — Click&Team</title>
+  <link rel="stylesheet" href="forum.css?v=production-1">
+  <script src="config.js?v=production-1" defer></script>
+  <script src="forum-live.js?v=production-1" defer></script>
+  <script src="forum.js?v=production-1" defer></script>
+</head>
+<body class="public-page" data-page="public">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="forum-topbar">
+    <div class="forum-topbar-inner">
+      <a class="forum-brand" href="../index.html"><span class="forum-brand-mark">⚡</span> Click&Team</a>
+      <div class="forum-top-actions">
+        <a href="../index.html" data-i18n="backSite">← Retour au site</a>
+        <div class="forum-lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button><span>/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+<main id="main" class="public-wrap">
+    <section class="public-heading">
+      <div class="public-heading-copy">
+        <p class="eyebrow" data-i18n="publicKicker">ESPACE D'ÉCHANGE CLICK&TEAM</p>
+        <h1 data-i18n="publicTitle">Questions & réponses</h1>
+        <p data-i18n="publicIntro">Consultez les discussions existantes ou posez votre question. Les échanges publiés restent accessibles à tous.</p>
+      </div>
+      <div class="public-heading-side">
+        <span class="count-pill" data-i18n="publicCount">Chargement des discussions…</span>
+        <span class="count-pill" data-i18n="publicRule">Auteur public : Visiteur</span>
+      </div>
+    </section>
+
+  <section class="board-grid" aria-label="Questions publiques">
+      <section class="board-card" aria-labelledby="topicsHeading">
+        <div class="board-card-head">
+          <div><span class="small-kicker" data-i18n="topicsKicker">COMMUNAUTÉ</span><h2 id="topicsHeading" data-i18n="topicsTitle">Discussions publiques</h2></div>
+          <span class="topic-count">00</span>
+        </div>
+        <div class="topic-list" id="publicTopicList"><p class="answer-empty">Chargement des discussions…</p></div>
+      </section>
+
+      <section class="board-card thread-card" aria-labelledby="threadTitle">
+        <div class="thread-title-area">
+          <span class="small-kicker" data-i18n="threadKicker">SUJET PUBLIC</span>
+          <span class="thread-status" id="threadStatus" hidden></span>
+          <h2 id="threadTitle">Sélectionnez une discussion</h2>
+          <div class="thread-meta"><span id="threadTool"></span><span id="threadDate"></span></div>
+        </div>
+        <div class="thread-body"><div class="answer-empty">Les discussions publiées apparaîtront ici.</div></div>
+      </section>
+
+      <section class="board-card ask-card" aria-labelledby="askHeading">
+        <div class="board-card-head">
+          <div><span class="small-kicker" data-i18n="askKicker">PARTICIPER</span><h2 id="askHeading" data-i18n="askTitle">Poser une question</h2></div>
+          <span class="preview-chip" data-i18n="publicDemoChip">CLICK&amp;TEAM</span>
+        </div>
+        <p class="ask-intro" data-i18n="askIntro">Votre question sera publiée sous le nom « Visiteur » et restera consultable par tous.</p>
+        <form class="question-form" id="publicQuestionForm" novalidate>
+          <div class="honeypot-field" aria-hidden="true"><label for="website">Ne pas remplir</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div class="form-field">
+            <label for="toolName" data-i18n="toolLabel">Outil concerné</label>
+            <input id="toolName" name="tool" maxlength="80" required placeholder="Ex. : Click&PDF" data-i18n-placeholder="toolPlaceholder">
+          </div>
+          <div class="form-field">
+            <label for="topicCategory" data-i18n="categoryLabel">Sujet</label>
+            <select id="topicCategory" name="category" required>
+              <option value="" data-i18n="categoryPlaceholder">Choisissez un sujet</option>
+              <option value="installation" data-i18n="categoryInstall">Installation</option>
+              <option value="usage" data-i18n="categoryUsage">Utilisation</option>
+              <option value="compatibility" data-i18n="categoryCompatibility">Compatibilité</option>
+              <option value="license" data-i18n="categoryLicense">Licence</option>
+              <option value="other" data-i18n="categoryOther">Autre</option>
+            </select>
+          </div>
+          <div class="form-field wide">
+            <label for="questionTitle" data-i18n="titleLabel">Titre de la question</label>
+            <input id="questionTitle" name="title" maxlength="160" required placeholder="Résumez votre question en quelques mots" data-i18n-placeholder="titlePlaceholder">
+          </div>
+          <div class="form-field wide">
+            <label for="questionText" data-i18n="questionLabel">Votre question</label>
+            <textarea id="questionText" name="question" maxlength="12000" required placeholder="Décrivez votre besoin ou le problème rencontré…" data-i18n-placeholder="questionPlaceholder"></textarea>
+          </div>
+          <div class="form-field wide">
+            <label for="visitorEmail" data-i18n="emailLabel">Adresse e-mail (facultative)</label>
+            <input id="visitorEmail" name="email" type="email" maxlength="254" autocomplete="email" placeholder="vous@exemple.fr" data-i18n-placeholder="emailPlaceholder">
+            <span class="form-help" data-i18n="emailHelp">Pour recevoir une notification lorsqu'une réponse sera publiée.</span>
+          </div>
+          <label class="consent-line wide" for="emailNotificationConsent">
+            <input type="checkbox" id="emailNotificationConsent" name="emailNotificationConsent">
+            <span data-i18n="emailConsent">J'accepte de recevoir un e-mail lorsque Click&Team répondra à ma question. Cette adresse ne sera utilisée que pour cette notification.</span>
+          </label>
+          <div class="email-private wide"><span aria-hidden="true">◆</span><span data-i18n="emailPrivate">Votre adresse restera privée. Elle ne sera jamais visible dans la discussion publique.</span></div>
+          <div class="anti-spam-placeholder wide" id="turnstile-container" role="group" aria-label="Vérification anti-robot" data-i18n="turnstileLoading">Chargement du contrôle anti-robot…</div>
+          <p class="turnstile-status wide" id="turnstileStatus" role="status" aria-live="polite" hidden></p>
+          <label class="consent-line wide"><input type="checkbox" id="publicConsent" required><span data-i18n="publicConsent">J'accepte que ma question soit publiée publiquement sous le nom « Visiteur ».</span></label>
+          <p class="privacy-reminder wide" data-i18n="publicReminder">Ne publiez aucune donnée personnelle ou information confidentielle dans le texte de votre question.</p>
+          <button class="form-submit wide" type="submit" disabled data-i18n="submitQuestion">PUBLIER LA QUESTION</button>
+          <p class="form-notice wide" id="publicFormNotice" role="status" hidden></p>
+        </form>
+      </section>
+    </section>
+
+    <footer class="public-footer">
+      <span data-i18n="publicFooter">Click&Team · Espace public de questions-réponses</span>
+      <a href="https://lesorcier13.github.io/lesorcier013.github.io/" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink">Confidentialité et informations</a>
+    </footer>
+  </main>
+</body>
+</html>
