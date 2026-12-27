@@ -18,7 +18,7 @@ Le socle technique est cohérent pour une prévisualisation contrôlée :
 - bouton de publication grisé/désactivé par défaut, activé seulement après validation des champs et consentements requis ;
 - journaux persistants Worker désactivés dans la configuration Preview.
 
-La dernière exécution GitHub Actions disponible sur le commit b76464ef07f8bb988781abef3d3551e3b861c640 a validé 34 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
+L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627b4f620a0 a validé 34 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
 
 ## 2. Contrôles vérifiés
 
