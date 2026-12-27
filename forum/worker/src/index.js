@@ -23,15 +23,28 @@ export default {
     }
   },
   async scheduled(_controller, env, ctx) {
-    // Keep scheduled work ordered: finish due notifications before expiring their
-    // destination contacts, then rotate any remaining encrypted contacts.
+    // Keep scheduled work ordered, but isolate failures so one maintenance task
+    // cannot prevent the remaining tasks from running.
     ctx.waitUntil((async () => {
-      await processPendingNotifications(env);
-      await cleanExpiredRecords(env);
-      await rotateOldEmailKeys(env);
+      await runScheduledTask("notifications", () => processPendingNotifications(env));
+      await runScheduledTask("cleanup", () => cleanExpiredRecords(env));
+      await runScheduledTask("email_key_rotation", () => rotateOldEmailKeys(env));
     })());
   }
 };
+
+async function runScheduledTask(taskName, task) {
+  try {
+    await task();
+  } catch (error) {
+    // Record only the task and exception class; never log request or contact data.
+    console.error(
+      "forum_scheduled_task_failure",
+      taskName,
+      error instanceof Error ? error.name : "UnknownError"
+    );
+  }
+}
 
 async function handleRequest(request, env) {
   const origin = request.headers.get("Origin");
