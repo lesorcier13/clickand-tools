@@ -9,7 +9,7 @@
 - Le déchiffrement sélectionne la clé correspondant au numéro enregistré.
 - Le Cron Worker ré-encrypte au plus 10 contacts par exécution avec la clé active.
 - Les données sont associées cryptographiquement au public_id du sujet avec AES-GCM additional authenticated data.
-- **Preview : rotation v1 vers v2 exécutée et vérifiée.** Le secret v2 est présent, EMAIL_ENCRYPTION_KEY_VERSION vaut "2", le Worker Preview a été déployé, et la requête D1 a confirmé 1 contact en version 2 et 0 en version 1.
+- **Preview : rotation v1 vers v2 exécutée et vérifiée.** Le secret v2 est présent, EMAIL_ENCRYPTION_KEY_VERSION vaut "2", le Worker Preview a été déployé, et le dernier comptage D1 communiqué le 27 décembre 2026 a confirmé 2 contacts en version 2 et 0 en version 1.
 - Les notifications réelles de nouvelle question et de réponse ont été reçues après la migration.
 - **La clé v1 reste conservée dans Preview** pendant la période de validation/retour arrière. Ne pas la supprimer sans une décision explicite et une vérification finale.
 
