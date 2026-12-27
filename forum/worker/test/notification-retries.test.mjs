@@ -101,3 +101,57 @@ test("fifth failed delivery is marked failed and will not retry forever", async 
   assert.ok(terminal);
   assert.deepEqual(terminal.args, [5, "failed", "BREVO_HTTP_503", 91]);
 });
+
+
+test("missing administrator recipient is recorded with a precise safe error code", async () => {
+  const DB = makeDb(0);
+  const env = envFor(DB);
+  delete env.ADMIN_NOTIFICATION_EMAIL;
+  await scheduledOnce(env);
+
+  const failure = DB.updates.find(update =>
+    update.sql.includes("UPDATE notification_jobs SET attempts = ?, status = ?, processing_at = NULL")
+  );
+  assert.ok(failure);
+  assert.deepEqual(failure.args, [1, "pending", "ADMIN_NOTIFICATION_EMAIL_MISSING", 91]);
+});
+
+test("network failures are classified without storing exception messages", async () => {
+  const DB = makeDb(0);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new TypeError("private network detail must not be stored");
+  };
+  try {
+    await scheduledOnce(envFor(DB));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  const failure = DB.updates.find(update =>
+    update.sql.includes("UPDATE notification_jobs SET attempts = ?, status = ?, processing_at = NULL")
+  );
+  assert.ok(failure);
+  assert.deepEqual(failure.args, [1, "pending", "NETWORK_ERROR", 91]);
+});
+
+test("a successful Brevo response with an unreadable body is not retried", async () => {
+  const DB = makeDb(0);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("not-json", { status: 201 });
+  try {
+    await scheduledOnce(envFor(DB));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  const sent = DB.updates.find(update =>
+    update.sql.includes("UPDATE notification_jobs SET status = 'sent'")
+  );
+  assert.ok(sent);
+  assert.equal(sent.args[0], null);
+  assert.equal(sent.args[2], 91);
+  assert.equal(DB.updates.some(update =>
+    update.sql.includes("UPDATE notification_jobs SET attempts = ?, status = ?, processing_at = NULL")
+  ), false);
+});
