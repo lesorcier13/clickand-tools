@@ -38,7 +38,7 @@ L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627
 | Honeypot | Testé |
 | Consentement publication publique | Booléen exigé côté Worker ; contournement direct corrigé |
 | Consentement notification | Adresse fournie sans consentement refusée côté Worker |
-| Données privées API | E-mail absent des réponses publiques/admin ; testé |
+| Données privées API | E-mail absent des réponses publiques/admin ; testé |\n| Effacement contact privé | Route admin authentifiée ; supprime le contact chiffré et annule les notifications visiteur pending/processing ; tests ajoutés |
 | AES-GCM | Chiffrement, déchiffrement, altération et liaison AAD public_id testés |
 | Rotation AES v1/v2 | Migration réelle Preview vérifiée : 2 contacts en v2, 0 en v1 lors du dernier contrôle D1 ; secret v1 conservé pour le retour arrière |
 | Notification Brevo | Échec temporaire remis en file et cinquième échec terminal testés ; réception réelle des notifications de nouvelle question et de réponse vérifiée après migration v2 |
@@ -66,7 +66,7 @@ Les secrets Preview ne doivent jamais être réutilisés en Production. Le mot d
 ### Élevé — confidentialité et conservation
 Les sujets et réponses publics restent stockés jusqu'à suppression par l'administration. Les adresses e-mail privées sont supprimées automatiquement après 365 jours sans activité significative sur le sujet. L'activité significative correspond à la création du sujet ou à une réponse de Click&Team ; un changement de statut administratif ne remet pas le délai à zéro. Cette règle est implémentée dans le Worker Preview et sa migration D1 est appliquée. La politique de confidentialité reste à finaliser et à vérifier avant publication.
 
-Le retrait du consentement e-mail et la suppression de l'adresse privée indépendamment de la discussion ne disposent pas encore d'une route publique dédiée. La suppression d'un sujet supprime en cascade les données privées liées.
+Une route d'administration authentifiée permet désormais de supprimer l'adresse privée sans supprimer la discussion publique ; les notifications visiteur en attente/en cours sont annulées avant l'effacement. Une notification déjà prise en charge par Brevo peut toutefois être en vol et ne peut pas être rappelée. Il n'existe pas encore de parcours autonome permettant au visiteur de demander directement cet effacement.
 
 L'accord de publication publique est désormais obligatoire côté Worker, mais son horodatage et la version exacte du texte accepté ne sont pas stockés séparément. Évaluer une migration D1 de preuve de consentement si le fondement juridique choisi l'exige.
 
@@ -152,3 +152,13 @@ Aucune modification de main, du Worker Production ou de la D1 Production n'a ét
 - Tests automatisés de rétention ajoutés. CI #72 a réussi sur le commit 8bcb53bc20b0fb02d6af9e982e542e2a66e74c68.
 - Migration 0002 appliquée à la D1 Preview ; la présence de la colonne `last_activity_at` et son initialisation ont été vérifiées dans la console. Le nettoyage automatique est couvert par les tests automatisés ; son comportement sur un jeu de test isolé dans la D1 distante reste à vérifier. Aucun déploiement Production ni changement D1 Production.
 - La page de confidentialité Preview a été actualisée avec la règle des 12 mois ; elle reste un brouillon non prêt à publier tant que les autres mentions et procédures ne sont pas validées.
+
+
+## Mise à jour du 27 décembre 2026 — effacement manuel d'un contact privé
+
+- Ajout sur Preview d'une route DELETE admin authentifiée pour effacer le contact privé d'un sujet sans supprimer la question ni les réponses publiques.
+- Les notifications visiteur en attente ou en cours sont supprimées avant le contact privé. Une notification déjà transmise à Brevo ne peut pas être rappelée.
+- L'administration affiche un bouton dédié uniquement lorsqu'un contact privé existe ; une confirmation explique que la discussion publique est conservée.
+- Aucun e-mail, identifiant de destinataire ni contenu privé n'est renvoyé par cette route.
+- CI #87 sur le commit 017125358ed70a7f2597d8288ec22bd5d4651391 : 42 tests réussis, 0 échec ; contrôle SQLite des migrations et suppressions en cascade réussi.
+- Modification limitée à la branche Preview ; aucun déploiement Cloudflare n'est revendiqué et aucune modification Production/main.
