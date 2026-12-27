@@ -139,3 +139,15 @@ Aucune modification de main, du Worker Production ou de la D1 Production n'a ét
 - Le secret v1 doit rester disponible dans Preview pendant la période de retour arrière.
 - Le déplacement de ADMIN_NOTIFICATION_EMAIL hors de wrangler.preview.toml reste en attente : le secret Worker doit être créé et vérifié avant de retirer la variable versionnée.
 - La politique de confidentialité est toujours un document de travail explicitement marqué non prêt à publier. La durée de conservation des sujets et des adresses e-mail n'est pas encore décidée ni appliquée automatiquement.
+
+
+## Mise à jour du 27 décembre 2026 — rétention des adresses e-mail privées
+
+- Règle approuvée : suppression automatique de l'adresse privée après 12 mois sans activité significative sur le sujet.
+- L'activité significative est la création du sujet ou la publication d'une réponse par Click&Team. Un changement de statut administratif ne remet pas le compteur à zéro.
+- Migration D1 0002_private_contact_retention.sql ajoutant private_contacts.last_activity_at et initialisant les contacts existants à partir de la création du sujet ou de la réponse la plus récente.
+- Le Worker met à jour last_activity_at lors d'une réponse et supprime les contacts dont la date est antérieure ou égale à 365 jours ; les notifications visiteur en attente/en cours associées sont annulées avant la suppression du contact.
+- Les tâches planifiées sont ordonnées : traitement des notifications, nettoyage/rétention, puis rotation des clés.
+- Tests automatisés de rétention ajoutés. CI #72 a réussi sur le commit 8bcb53bc20b0fb02d6af9e982e542e2a66e74c68.
+- À faire avant validation opérationnelle : appliquer la migration 0002 à la D1 Preview et vérifier la colonne, le timestamp initialisé et le nettoyage sur un jeu de test. Aucun déploiement Production ni changement D1 Production.
+- La page de confidentialité Preview a été actualisée avec la règle des 12 mois ; elle reste un brouillon non prêt à publier tant que les autres mentions et procédures ne sont pas validées.
