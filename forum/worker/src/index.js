@@ -99,7 +99,7 @@ async function handleRequest(request, env) {
     }
     const privateContactMatch = path.match(/^\/admin\/topics\/([A-Za-z0-9_-]{16,80})\/private-contact$/);
     if (request.method === "DELETE" && privateContactMatch) {
-      return deletePrivateContact(env, privateContactMatch[1]);
+      return deletePrivateContact(request, env, privateContactMatch[1]);
     }
     const replyMatch = path.match(/^\/admin\/topics\/([A-Za-z0-9_-]{16,80})\/replies$/);
     if (request.method === "POST" && replyMatch) {
@@ -398,7 +398,7 @@ async function getAdminTopic(request, env, publicId) {
       "SELECT id, message_text AS message, created_at AS createdAt FROM replies WHERE topic_id = ? ORDER BY created_at ASC"
     ).bind(topic.id).all(),
     env.DB.prepare(
-      "SELECT 1 AS exists, notification_consent AS enabled FROM private_contacts WHERE topic_id = ?"
+      "SELECT 1 AS present, notification_consent AS enabled FROM private_contacts WHERE topic_id = ?"
     ).bind(topic.id).first()
   ]);
   return respond(request, env, {
@@ -455,11 +455,11 @@ async function deleteTopic(request, env, publicId) {
   return respond(request, env, { success: true }, 200);
 }
 
-async function deletePrivateContact(env, publicId) {
+async function deletePrivateContact(request, env, publicId) {
   const topic = await env.DB.prepare(
     "SELECT id FROM topics WHERE public_id = ? AND status != 'deleted'"
   ).bind(publicId).first();
-  if (!topic) return respond(null, env, { error: "not_found" }, 404);
+  if (!topic) return respond(request, env, { error: "not_found" }, 404);
 
   // Remove queued visitor notifications before deleting the encrypted destination.
   // An email already accepted by Brevo cannot be recalled.
@@ -470,7 +470,7 @@ async function deletePrivateContact(env, publicId) {
     ).bind(topic.id),
     env.DB.prepare("DELETE FROM private_contacts WHERE topic_id = ?").bind(topic.id)
   ]);
-  return respond(null, env, { success: true }, 200);
+  return respond(request, env, { success: true }, 200);
 }
 
 function notificationErrorCode(error) {
