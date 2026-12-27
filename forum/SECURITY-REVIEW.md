@@ -1,6 +1,6 @@
 # Revue de sécurité — forum Click&Team
 
-> Revue du code de la branche preview/forum-backend-corrections et des essais CI disponibles au 26 décembre 2026. Cette revue ne certifie pas l'environnement Cloudflare réel et ne constitue pas un audit d'intrusion externe. La production n'a pas été modifiée.
+> Revue du code de la branche preview/forum-backend-corrections et des essais CI disponibles au 27 décembre 2026. Cette revue ne certifie pas l'environnement Cloudflare réel et ne constitue pas un audit d'intrusion externe. La production n'a pas été modifiée.
 
 ## 1. Résumé exécutif
 
@@ -18,7 +18,7 @@ Le socle technique est cohérent pour une prévisualisation contrôlée :
 - bouton de publication grisé/désactivé par défaut, activé seulement après validation des champs et consentements requis ;
 - journaux persistants Worker désactivés dans la configuration Preview.
 
-La CI GitHub a validé 27 tests automatisés, tous réussis, et un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
+La dernière exécution GitHub Actions disponible sur le commit b76464ef07f8bb988781abef3d3551e3b861c640 a validé 33 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
 
 ## 2. Contrôles vérifiés
 
@@ -106,10 +106,11 @@ Le forum Preview dispose d'une Content-Security-Policy-Report-Only qui autorise 
 - Reprise Brevo en cas d'interruption exactement après acceptation fournisseur et avant l'écriture du statut envoyé.
 - Rotation réelle de clé en Preview puis Production.
 - Configuration effective de GoatCounter et choix juridique sur les cookies/traceurs.
+- Vérification en direct du déploiement Pages/Worker Preview : non confirmée par le contrôle GitHub seul.
 
 ## 6. Dépôt public et recherche de secrets
 
-Le dépôt GitHub est public. Des recherches ciblées sur des noms/empreintes de clés usuelles (BREVO_API_KEY, TURNSTILE_SECRET, EMAIL_ENCRYPTION_KEY, clés privées PEM, préfixes API courants) n'ont renvoyé aucune correspondance. Ces recherches GitHub indiquaient cependant des résultats incomplets ; elles ne remplacent pas un scan secret complet de l'historique Git. L'adresse d'expédition/notification présente dans wrangler.preview.toml est une donnée de contact en clair, à déplacer hors du fichier technique.
+Le dépôt GitHub est public. Des recherches ciblées sur des noms/empreintes de clés usuelles (BREVO_API_KEY, TURNSTILE_SECRET, EMAIL_ENCRYPTION_KEY, clés privées PEM, préfixes API courants) n'ont pas renvoyé de correspondance. Ces recherches GitHub indiquaient cependant des résultats incomplets ; elles ne remplacent pas un scan secret complet de l'historique Git. L'adresse d'expédition/notification présente dans wrangler.preview.toml est une donnée de contact en clair, à déplacer hors du fichier technique.
 
 ## 7. Feu vert Production
 
