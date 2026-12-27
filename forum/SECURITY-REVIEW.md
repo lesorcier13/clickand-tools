@@ -129,3 +129,13 @@ Le dépôt GitHub est public. Des recherches ciblées sur des noms/empreintes de
 7. la revue sélective de chaque fichier destiné au site principal.
 
 Aucune modification de main, du Worker Production ou de la D1 Production n'a été effectuée dans cette revue.
+
+
+## Mise à jour du 27 décembre 2026 — validation opérationnelle Preview
+
+- La rotation AES-GCM v1 vers v2 est terminée dans la D1 Preview : comptage vérifié à 1 contact en v2 et 0 en v1.
+- Après cette migration, les notifications réelles de nouvelle question et de réponse ont été reçues.
+- La documentation de rotation a été mise à jour ; CI #68 a réussi sur le commit 4602c410cc704cf52f4c272699e1ee0df7ef1e20.
+- Le secret v1 doit rester disponible dans Preview pendant la période de retour arrière.
+- Le déplacement de ADMIN_NOTIFICATION_EMAIL hors de wrangler.preview.toml reste en attente : le secret Worker doit être créé et vérifié avant de retirer la variable versionnée.
+- La politique de confidentialité est toujours un document de travail explicitement marqué non prêt à publier. La durée de conservation des sujets et des adresses e-mail n'est pas encore décidée ni appliquée automatiquement.
