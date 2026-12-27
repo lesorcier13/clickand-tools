@@ -187,6 +187,9 @@ test("valid submission verifies Turnstile, encrypts the visitor email and return
     const contactInsert = statements.find(s => s.sql.includes("INSERT INTO private_contacts"));
     assert.ok(contactInsert);
     assert.equal(contactInsert.args[2], 1, "new private contact should use key version 1");
+    assert.equal(contactInsert.args[3], contactInsert.args[4],
+      "new private contact should initialize last_activity_at to its creation timestamp");
+    assert.ok(contactInsert.sql.includes("last_activity_at"));
     assert.equal(contactInsert.args.includes(visitorEmail), false);
     assert.notEqual(contactInsert.args[0], visitorEmail);
   } finally {
