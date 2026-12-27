@@ -1,0 +1,36 @@
+name: ClickTeam Worker checks
+
+on:
+  push:
+    branches:
+      - integration/clickteam-production
+    paths:
+      - "forum/worker/**"
+      - "forum/admin-live.js"
+      - "forum/forum-live.js"
+      - "forum/forum.js"
+      - ".github/workflows/clickteam-worker-check.yml"
+  pull_request:
+    paths:
+      - "forum/worker/**"
+      - "forum/admin-live.js"
+      - "forum/forum-live.js"
+      - "forum/forum.js"
+      - ".github/workflows/clickteam-worker-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run syntax checks and tests
+        working-directory: forum/worker
+        run: npm run check
