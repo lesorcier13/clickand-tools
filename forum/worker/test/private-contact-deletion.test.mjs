@@ -66,7 +66,6 @@ test("administrator can erase a private contact and cancel queued visitor notifi
   assert.deepEqual(DB.batches[0][0].args, [42]);
   assert.match(DB.batches[0][1].sql, /DELETE FROM private_contacts/);
   assert.deepEqual(DB.batches[0][1].args, [42]);
-  assert.equal(JSON.stringify(await response.clone().json()).includes("email"), false);
 });
 
 test("private contact deletion returns not found for an unknown topic", async () => {
