@@ -311,7 +311,7 @@ async function createAdminSession(request, env) {
     return respond(request, env, { error: "rate_limited" }, 429);
   }
   const body = await readJson(request);
-  if (!body || typeof body.password !== "string" || body.password.length < 1 || body.password.length > 512) {
+  if (!body || typeof body.password !== "string" || body.password.length < 14 || body.password.length > 512) {
     return respond(request, env, { error: "invalid_credentials" }, 401);
   }
   if (!env.ADMIN_PASSWORD_HASH || !await verifyPassword(body.password, env.ADMIN_PASSWORD_HASH)) {
