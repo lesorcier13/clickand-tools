@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#071222">
+  <meta name="description" content="Administration privée de l'espace de questions-réponses Click&Team.">
+  <title>Administration — Click&Team</title>
+  <link rel="stylesheet" href="forum.css?v=production-1">
+  <link rel="stylesheet" href="admin.css?v=production-1">
+  <script src="config.js?v=production-1" defer></script>
+  <script src="admin-live.js?v=production-1" defer></script>
+</head>
+<body class="admin-page">
+  <a class="skip-link" href="#adminMain">Aller au contenu</a>
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <a class="admin-brand" href="../index.html"><span class="admin-brand-mark">⚡</span><span>Click&Team<small>ADMINISTRATION</small></span></a>
+      <div class="admin-top-right">
+        <span class="admin-badge" id="adminSessionBadge">CONNEXION REQUISE</span>
+        <button class="admin-button" type="button" id="adminLogout" hidden>SE DÉCONNECTER</button>
+      </div>
+    </div>
+  </header>
+
+<main class="admin-login-panel" id="adminLoginPanel">
+    <section class="admin-login-card">
+      <span class="small-kicker">ACCÈS ADMINISTRATEUR</span>
+      <h1>Connexion Click&Team</h1>
+      <p>Cette zone est réservée à l'administration. Connectez-vous pour consulter les questions et répondre aux visiteurs.</p>
+      <form id="adminLoginForm" class="admin-login-form">
+        <label for="adminPassword">Mot de passe administrateur</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required maxlength="512">
+        <button class="admin-button primary" id="adminLoginSubmit" type="submit">SE CONNECTER</button>
+        <p id="adminLoginNotice" class="admin-login-notice" role="status">La connexion sera disponible lorsque l'API Cloudflare sera configurée.</p>
+      </form>
+    </section>
+  </main>
+
+  <div class="admin-layout" id="adminWorkspace" hidden>
+    <aside class="admin-sidebar">
+      <p class="sidebar-label">NAVIGATION</p>
+      <nav class="admin-nav" aria-label="Administration">
+        <a href="#adminStats">Tableau de bord</a>
+        <a href="#adminQuestions" class="active" aria-current="page">Questions</a>
+        <a href="#adminReply">Réponses</a>
+        <a href="#adminSettings">Paramètres</a>
+      </nav>
+      <div class="sidebar-session"><strong>◈ Session protégée</strong><small>Accès administrateur actif.</small></div>
+    </aside>
+
+    <main class="admin-main" id="adminMain">
+      <div class="admin-page-heading">
+        <h1>Questions & réponses</h1>
+        <p>Gérez les sujets publics et répondez aux visiteurs depuis votre espace privé.</p>
+      </div>
+
+      <section class="admin-stats" id="adminStats" aria-label="Statistiques des discussions">
+        <article class="admin-stat"><span>SUJETS PUBLICS</span><strong id="statTopicsCount">0</strong><small>au total</small></article>
+        <article class="admin-stat"><span>À TRAITER</span><strong id="statPendingCount">0</strong><small>en attente de réponse</small></article>
+        <article class="admin-stat"><span>RÉPONSES PUBLIÉES</span><strong id="statRepliesCount">0</strong><small>dans les discussions</small></article>
+      </section>
+
+      <section class="admin-panels">
+        <section class="admin-panel" id="adminQuestions" aria-labelledby="adminListHeading">
+          <div class="admin-panel-head"><h2 id="adminListHeading">QUESTIONS ET DISCUSSIONS</h2><span id="adminListCount">0 SUJET</span></div>
+          <div class="admin-topic-list" id="adminTopicList">
+            <p class="admin-footnote">Chargement des sujets…</p>
+          </div>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="adminDetailHeading">
+          <div class="admin-panel-head"><h2 id="adminDetailHeading">DÉTAIL DU SUJET</h2><span id="adminDetailStatus">—</span></div>
+          <div class="admin-detail">
+            <div class="admin-detail-top">
+              <div>
+                <h3 id="adminThreadTitle">Sélectionnez une question</h3>
+                <div class="admin-detail-meta"><span id="adminToolName">Outil concerné : —</span> · <span id="adminCreated">—</span></div>
+              </div>
+              <span class="admin-detail-state" id="adminStateChip">—</span>
+            </div>
+
+            <div id="adminConversation" class="admin-conversation">
+              <p class="admin-footnote">Le contenu de la discussion apparaîtra ici après sélection.</p>
+            </div>
+
+            <div class="admin-email-state" id="adminEmailState">
+              <span id="adminEmailEnabled">Notification e-mail non renseignée</span>
+              <span>Adresse privée et masquée</span>
+              <button class="admin-button" type="button" id="adminDeletePrivateContact" hidden>SUPPRIMER L'ADRESSE PRIVÉE</button>
+            </div>
+
+            <div class="admin-reply" id="adminReply">
+              <label for="adminReplyText">VOTRE RÉPONSE PUBLIQUE</label>
+              <textarea id="adminReplyText" maxlength="12000" placeholder="Rédigez votre réponse ici…" disabled></textarea>
+            </div>
+            <div class="admin-detail-actions">
+              <div class="admin-action-group">
+                <button class="admin-button" type="button" id="adminHideTopic" disabled>MASQUER</button>
+                <button class="admin-button" type="button" id="adminDeleteTopic" disabled>SUPPRIMER</button>
+              </div>
+              <div class="admin-action-group">
+                <button class="admin-button" type="button" id="adminPreviewReply" disabled>PRÉVISUALISER</button>
+                <button class="admin-button primary" type="button" id="adminPublishReply" disabled>PUBLIER LA RÉPONSE</button>
+              </div>
+            </div>
+            <div class="admin-reply-preview" id="adminReplyPreview" role="status" hidden></div>
+            <p class="admin-footnote" id="adminSettings">Les adresses e-mail restent privées. Le tableau de bord ne reçoit qu'un indicateur de notification.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
