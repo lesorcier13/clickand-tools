@@ -18,7 +18,7 @@ Le socle technique est cohérent pour une prévisualisation contrôlée :
 - bouton de publication grisé/désactivé par défaut, activé seulement après validation des champs et consentements requis ;
 - journaux persistants Worker désactivés dans la configuration Preview.
 
-La dernière exécution GitHub Actions disponible sur le commit b76464ef07f8bb988781abef3d3551e3b861c640 a validé 33 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
+La dernière exécution GitHub Actions disponible sur le commit b76464ef07f8bb988781abef3d3551e3b861c640 a validé 34 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
 
 ## 2. Contrôles vérifiés
 
@@ -27,7 +27,7 @@ La dernière exécution GitHub Actions disponible sur le commit b76464ef07f8bb98
 | CORS exact | Testé ; origines non autorisées refusées |
 | Mutations sans origine approuvée | Refusées |
 | Route admin sans Bearer | HTTP 401 testé |
-| Mauvais mot de passe | Refusé, aucune session créée |
+| Mot de passe inférieur à 14 caractères | Refusé côté Worker, même sans JavaScript ; testé |\n| Mauvais mot de passe | Refusé, aucune session créée |
 | Session | Jeton aléatoire ; seul SHA-256 stocké en D1 |
 | Révocation à la déconnexion | Testée |
 | Session expirée | Refusée en test |
