@@ -260,9 +260,9 @@ async function createPublicTopic(request, env) {
   if (email) {
     const encrypted = await encryptEmail(email, publicId, env);
     batch.push(env.DB.prepare(
-      "INSERT INTO private_contacts (topic_id, email_ciphertext, email_iv, encryption_key_version, notification_consent, created_at) " +
-      "SELECT id, ?, ?, ?, 1, ? FROM topics WHERE public_id = ?"
-    ).bind(encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, now, publicId));
+      "INSERT INTO private_contacts (topic_id, email_ciphertext, email_iv, encryption_key_version, notification_consent, created_at, last_activity_at) " +
+      "SELECT id, ?, ?, ?, 1, ?, ? FROM topics WHERE public_id = ?"
+    ).bind(encrypted.ciphertext, encrypted.iv, encrypted.keyVersion, now, now, publicId));
   }
   batch.push(env.DB.prepare(
     "INSERT INTO notification_jobs (topic_id, event_type, status, created_at) " +
