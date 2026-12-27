@@ -42,12 +42,11 @@ test("public preview indicator has explicit French and English labels", () => {
   assert.match(publicClient, /preview:"PREVIEW"/);
 });
 
-test("public preview banner is persistent, bilingual and visibly styled", () => {
-  assert.match(publicHtml, /class="environment-preview-banner"/);
-  assert.match(publicHtml, /environmentPreviewTitle/);
-  assert.match(publicHtml, /environmentPreviewText/);
-  assert.match(translations, /environmentPreviewTitle:"ENVIRONNEMENT DE PRÉVISUALISATION"/);
-  assert.match(translations, /environmentPreviewTitle:"PREVIEW ENVIRONMENT"/);
+test("production public page contains no preview banner or demo discussion count", () => {
+  assert.doesNotMatch(publicHtml, /class="environment-preview-banner"/);
+  assert.doesNotMatch(publicHtml, /environmentPreviewTitle|environmentPreviewText/);
+  assert.doesNotMatch(publicHtml, /3 discussions d'exemple/);
+  assert.match(publicHtml, /data-i18n="publicCount">Chargement des discussions/);
 });
 
 test("Turnstile failures are visibly announced and block submission", () => {
