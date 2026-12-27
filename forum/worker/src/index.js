@@ -23,9 +23,13 @@ export default {
     }
   },
   async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(processPendingNotifications(env));
-    ctx.waitUntil(cleanExpiredRecords(env));
-    ctx.waitUntil(rotateOldEmailKeys(env));
+    // Keep scheduled work ordered: finish due notifications before expiring their
+    // destination contacts, then rotate any remaining encrypted contacts.
+    ctx.waitUntil((async () => {
+      await processPendingNotifications(env);
+      await cleanExpiredRecords(env);
+      await rotateOldEmailKeys(env);
+    })());
   }
 };
 
@@ -420,7 +424,10 @@ async function createAdminReply(request, env, publicId) {
     "SELECT ?, ?, 'new_reply_visitor', 'pending', ? WHERE EXISTS " +
     "(SELECT 1 FROM private_contacts WHERE topic_id = ? AND notification_consent = 1)"
   ).bind(topic.id, inserted.id, now, topic.id).run();
-  await env.DB.prepare("UPDATE topics SET updated_at = ? WHERE id = ?").bind(now, topic.id).run();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE topics SET updated_at = ? WHERE id = ?").bind(now, topic.id),
+    env.DB.prepare("UPDATE private_contacts SET last_activity_at = ? WHERE topic_id = ?").bind(now, topic.id)
+  ]);
   return respond(request, env, {
     success: true, reply: { author: "Click&Team", message, createdAt: now }
   }, 201);
@@ -597,6 +604,15 @@ async function cleanExpiredRecords(env) {
       "WHERE status = 'processing' AND processing_at < ? AND attempts >= 5"
     ).bind(staleBefore),
     env.DB.prepare("DELETE FROM notification_jobs WHERE status IN ('sent','failed') AND created_at < ?")
-      .bind(now - 90 * 86400)
+      .bind(now - 90 * 86400),
+    // Cancel queued visitor notifications before removing expired destinations.
+    env.DB.prepare(
+      "DELETE FROM notification_jobs WHERE event_type = 'new_reply_visitor' " +
+      "AND status IN ('pending','processing') AND topic_id IN " +
+      "(SELECT topic_id FROM private_contacts WHERE last_activity_at <= ?)"
+    ).bind(now - 365 * 86400),
+    env.DB.prepare(
+      "DELETE FROM private_contacts WHERE last_activity_at <= ?"
+    ).bind(now - 365 * 86400)
   ]);
 }
