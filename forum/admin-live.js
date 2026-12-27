@@ -239,10 +239,7 @@
     showLoginNotice(apiBase?"Vous êtes déconnecté.":"L'API n'est pas encore configurée.",false);
   }
 
-  loginForm.addEventListener("submit",async event=>{
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    document.getElementById("adminDeletePrivateContact").addEventListener("click",async()=>{
+  document.getElementById("adminDeletePrivateContact").addEventListener("click",async()=>{
     if(!activeTopicId||!activeTopic||!activeTopic.privateContactExists)return;
     if(!window.confirm(labels.deletePrivateContactConfirm))return;
     const button=document.getElementById("adminDeletePrivateContact");
@@ -258,6 +255,9 @@
     }
   });
 
+  loginForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    event.stopImmediatePropagation();
   if(!apiBase){showLoginNotice(labels.configuration,true);return;}
     const password=document.getElementById("adminPassword").value;
     if(password.length<14){showLoginNotice("Le mot de passe doit comporter au moins 14 caractères.",true);return;}
