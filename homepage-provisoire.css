@@ -474,3 +474,82 @@ body{padding-bottom:0 !important}
 @media(max-width:560px){
  .quick-links{grid-template-columns:1fr 1fr;padding:8px 10px}
 }
+
+
+/* ===== Mise en page écran : largeur utile et suppression du vide bas ===== */
+html,body{min-height:100%;height:auto}
+body{
+ display:flex;
+ flex-direction:column;
+ min-height:100vh;
+ min-height:100svh;
+}
+main{
+ flex:1 0 auto;
+ display:flex;
+ flex-direction:column;
+ min-height:0;
+}
+.products{
+ width:min(1500px,calc(100% - 96px));
+ max-width:1500px;
+}
+.product-head{
+ display:grid;
+ grid-template-columns:54px 4px max-content max-content minmax(180px,1fr) auto;
+ align-items:center;
+}
+.product-summary{min-width:0}
+.product-content{
+ display:grid;
+ grid-template-columns:minmax(260px, .8fr) minmax(0,1.5fr);
+ align-items:start;
+ gap:30px;
+}
+.product-content:has(.product-details.full){display:block}
+.quick-links{
+ position:sticky !important;
+ left:auto !important;
+ bottom:0 !important;
+ transform:none !important;
+ z-index:30;
+ align-self:center;
+ width:min(1500px,calc(100% - 96px)) !important;
+ max-width:1500px !important;
+ margin:auto auto 0;
+ padding:12px 0;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:16px;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+}
+.quick-card{min-height:76px}
+.about{
+ width:100%;
+ margin-top:0;
+ flex-shrink:0;
+}
+.footer{flex-shrink:0}
+@media(min-width:1500px){
+ .products{width:min(1580px,calc(100% - 140px))}
+ .quick-links{width:min(1580px,calc(100% - 140px)) !important}
+}
+@media(max-width:800px){
+ .products{width:calc(100% - 36px)}
+ .product-head{grid-template-columns:44px 3px max-content max-content minmax(0,1fr) auto}
+ .product-content{grid-template-columns:1fr;gap:16px}
+ .quick-links{width:calc(100% - 36px) !important;padding:10px 0}
+}
+@media(max-width:560px){
+ .products{width:calc(100% - 24px)}
+ .product-head{grid-template-columns:40px 3px max-content max-content auto;gap:7px}
+ .product-summary{grid-column:3 / -1;padding-left:0}
+ .product-content{display:block}
+ .quick-links{width:calc(100% - 18px) !important;grid-template-columns:1fr 1fr;padding:8px 0;gap:6px}
+ .quick-card{min-height:60px}
+}
