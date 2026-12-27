@@ -150,5 +150,5 @@ Aucune modification de main, du Worker Production ou de la D1 Production n'a ét
 - Le Worker met à jour last_activity_at lors d'une réponse et supprime les contacts dont la date est antérieure ou égale à 365 jours ; les notifications visiteur en attente/en cours associées sont annulées avant la suppression du contact.
 - Les tâches planifiées sont ordonnées : traitement des notifications, nettoyage/rétention, puis rotation des clés.
 - Tests automatisés de rétention ajoutés. CI #72 a réussi sur le commit 8bcb53bc20b0fb02d6af9e982e542e2a66e74c68.
-- À faire avant validation opérationnelle : appliquer la migration 0002 à la D1 Preview et vérifier la colonne, le timestamp initialisé et le nettoyage sur un jeu de test. Aucun déploiement Production ni changement D1 Production.
+- Migration 0002 appliquée à la D1 Preview ; la présence de la colonne `last_activity_at` et son initialisation ont été vérifiées dans la console. Le nettoyage automatique est couvert par les tests automatisés ; son comportement sur un jeu de test isolé dans la D1 distante reste à vérifier. Aucun déploiement Production ni changement D1 Production.
 - La page de confidentialité Preview a été actualisée avec la règle des 12 mois ; elle reste un brouillon non prêt à publier tant que les autres mentions et procédures ne sont pas validées.
