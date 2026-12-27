@@ -607,3 +607,20 @@ body{font-size:16px;line-height:1.55}
  .quick-card small{font-size:8px}
  .about p{font-size:10px}
 }
+
+
+/* English homepage: real section destinations and a clear demo directory */
+.videos-section{width:min(1500px,calc(100% - 96px));max-width:1500px;margin:42px auto 48px;text-align:center}
+.videos-section h2{font-size:clamp(28px,2.4vw,38px);margin:8px 0}
+.videos-section .section-intro{margin:0 auto 22px}
+.video-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+.video-item{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #c8d8eb;border-radius:14px;background:#fff;color:#071a35;text-decoration:none;box-shadow:0 5px 16px #0b2a4a0b;transition:transform .18s,border-color .18s}
+.video-item:hover{transform:translateY(-2px);border-color:#ff8a00}
+.video-item>span:nth-child(2){display:flex;flex-direction:column;gap:5px;flex:1}
+.video-item strong{font-size:18px}
+.video-item small{font-size:14px;line-height:1.45;color:#52647a}
+.video-item>b{color:#f07800;font-size:20px}
+.video-play{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#fff0df;color:#f07800}
+.nav-links .lang{font-size:14px;font-weight:700;color:#ff8a00}
+@media(max-width:800px){.videos-section{width:calc(100% - 36px)}.video-list{grid-template-columns:1fr}}
+@media(max-width:560px){.videos-section{width:calc(100% - 24px)}.video-item{padding:13px}.video-item strong{font-size:15px}.video-item small{font-size:12px}}
