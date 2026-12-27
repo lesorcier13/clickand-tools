@@ -450,8 +450,26 @@ async function deleteTopic(request, env, publicId) {
   return respond(request, env, { success: true }, 200);
 }
 
+function notificationErrorCode(error) {
+  if (!(error instanceof Error)) return "NOTIFICATION_INTERNAL_ERROR";
+  const message = error.message || "";
+  if (message === "ADMIN_NOTIFICATION_EMAIL_MISSING") return message;
+  if (/^BREVO_HTTP_[45][0-9]{2}$/.test(message)) return message;
+  if (/^EMAIL_ENCRYPTION_KEY_V[12]_INVALID$/.test(message)) return message;
+  if (message === "EMAIL_ENCRYPTION_KEY_VERSION_UNSUPPORTED"
+      || message === "EMAIL_CIPHERTEXT_INVALID") return message;
+  if (error instanceof TypeError) return "NETWORK_ERROR";
+  if (error instanceof SyntaxError) return "BREVO_INVALID_RESPONSE";
+  return "NOTIFICATION_INTERNAL_ERROR";
+}
+
 async function processPendingNotifications(env) {
-  if (!env.DB || !env.BREVO_API_KEY || !env.FROM_EMAIL) return;
+  if (!env.DB) return;
+  if (!env.BREVO_API_KEY || !env.FROM_EMAIL) {
+    console.error("forum_notification_configuration_error",
+      !env.BREVO_API_KEY ? "BREVO_API_KEY_MISSING" : "FROM_EMAIL_MISSING");
+    return;
+  }
   const now = Math.floor(Date.now() / 1000);
   const staleBefore = now - 15 * 60;
   const result = await env.DB.prepare(
@@ -522,11 +540,19 @@ async function processPendingNotifications(env) {
         })
       });
       if (!response.ok) throw new Error("BREVO_HTTP_" + response.status);
-      const data = await response.json();
-      await markNotificationSent(env, job.id, data.messageId || null);
+      // A successful HTTP response means Brevo accepted the message. A malformed
+      // optional response body must not trigger a retry and send a duplicate.
+      let messageId = null;
+      try {
+        const data = await response.json();
+        messageId = typeof data.messageId === "string" ? data.messageId : null;
+      } catch {
+        console.error("forum_notification_provider_response_warning", job.id, "BREVO_INVALID_RESPONSE");
+      }
+      await markNotificationSent(env, job.id, messageId);
     } catch (error) {
-      const code = error instanceof Error && /^BREVO_HTTP_[0-9]{3}$/.test(error.message)
-        ? error.message : "delivery_failed";
+      const code = notificationErrorCode(error);
+      console.error("forum_notification_delivery_failure", job.id, attemptNumber, code);
       await env.DB.prepare(
         "UPDATE notification_jobs SET attempts = ?, status = ?, processing_at = NULL, last_error_code = ? WHERE id = ?"
       ).bind(attemptNumber, attemptNumber >= 5 ? "failed" : "pending", code, job.id).run();
