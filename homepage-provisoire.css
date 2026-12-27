@@ -43,3 +43,132 @@ main{flex:1;display:flex;flex-direction:column}
   .about{padding:24px 18px;min-height:130px}
   .footer{padding:14px 0}
 }
+
+/* Direction graphique modernisée — même structure, finition plus contemporaine */
+:root{
+ --navy:#071a35;--navy2:#102c50;--orange:#ff7900;--ink:#111d35;
+ --line:#d6e1ef;--pale:#f4f8ff;--font:Inter,Arial,sans-serif;
+ --display:"Chakra Petch",Inter,Arial,sans-serif;
+}
+body{background:#f7f9fc;color:var(--ink);letter-spacing:-.01em}
+.wrap{width:min(1240px,calc(100% - 56px))}
+.site-header{
+ background:
+  radial-gradient(ellipse at 5% 100%,rgba(255,111,0,.24),transparent 25%),
+  radial-gradient(ellipse at 92% 18%,rgba(42,123,195,.25),transparent 32%),
+  linear-gradient(118deg,#041127 0%,#092344 55%,#06152c 100%);
+}
+.site-header:before{opacity:.34;background-size:16px 16px}
+.site-header:after{height:3px;filter:drop-shadow(0 0 7px #ff8b25)}
+.nav{height:68px;border-bottom-color:#ffffff20}
+.brand{font-size:27px;letter-spacing:-1.2px}
+.brand-bolt{width:38px;height:38px;border-radius:10px;box-shadow:0 5px 16px #ff790044}
+.nav-links a{font-size:14px;transition:color .18s ease}
+.hero{padding:30px 0 42px}
+.eyebrow,.section-kicker{letter-spacing:2.5px}
+.hero-title{gap:17px}
+.hero-bolt{font-size:68px;text-shadow:0 5px 22px #ff790044}
+.hero h1{font-size:clamp(64px,8vw,92px);letter-spacing:-4px}
+.tagline{font-size:clamp(20px,2.4vw,28px);margin:7px 0 15px}
+.hero-copy{font-size:15px;line-height:1.6;color:#edf3fb}
+.primary{border-radius:12px;padding:14px 25px;box-shadow:0 8px 24px #ff790044;transition:transform .18s ease,box-shadow .18s ease}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px #ff790055}
+main{background:#fff}
+.products{padding:40px 0 20px}
+.section-kicker{font-size:13px}
+.products h2{font-size:clamp(27px,3.3vw,39px);letter-spacing:-1.1px}
+.section-intro{font-size:14px;color:#53627a}
+.product{
+ border:1px solid #d5e0ee;border-radius:15px;margin:11px 0;
+ background:linear-gradient(112deg,#f8fbff 0%,#edf4fd 100%);
+ box-shadow:0 4px 14px rgba(13,38,72,.055);
+ transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.product:hover{border-color:#b8cce4;box-shadow:0 8px 22px rgba(13,38,72,.09);transform:translateY(-1px)}
+.product-head{min-height:70px;padding:10px 18px;gap:14px}
+.product-head:hover{background:rgba(222,235,252,.55)}
+.product-icon{width:54px;height:54px;border-radius:12px;box-shadow:0 3px 9px #0b274b18}
+.orange-rule{height:39px;width:3px;border-radius:5px}
+.product-name{font-size:25px;letter-spacing:-.8px}
+.version{border-radius:8px;padding:6px 11px;font-size:12px;letter-spacing:.1px}
+.version.free{background:#c9f3d0;color:#146b31}
+.version.pro{background:#1879d8;color:white}
+.product-summary{font-size:13px;color:#43536c;line-height:1.4}
+.chevron{color:#314967;font-size:23px}
+.product-content{background:rgba(255,255,255,.52);border-top:1px solid #dce6f2;padding:20px 22px 22px;gap:25px}
+.preview-window{border:1px solid #173b65;border-radius:12px;box-shadow:0 10px 24px #0b274b20}
+.window-bar{height:36px;padding:9px 13px}
+.window-body{min-height:122px}
+.search-art{border-radius:8px;box-shadow:inset 0 0 0 1px #ffffff20}
+.product-details{font-size:13px;line-height:1.55;color:#293951}
+.edition{border-top-color:#e0e8f2;padding:12px 0}
+.edition strong{font-size:17px}
+.external-link,.video-link{font-size:12px;font-weight:700;transition:color .15s ease}
+.external-link{color:#075cae}
+.external-link:hover,.video-link:hover{color:var(--orange);text-decoration:none}
+.features{font-size:12px;color:#41536d}
+.compat{color:#728198}
+.actions{gap:12px 20px}
+.actions a{padding:8px 12px;border:1px solid #c8d6e8;border-radius:9px;background:#fff}
+.actions .external-link{background:#f8fbff}
+.actions a:hover{border-color:#ff9a45;box-shadow:0 3px 10px #ff79001a}
+.independence{color:#53627a;font-size:13px;margin:16px 0 0}
+.quick-links{padding:22px 0 30px;gap:16px}
+.quick-card{border:1px solid #d4dfed;border-radius:14px;padding:15px 18px;min-height:82px;box-shadow:0 4px 13px rgba(13,38,72,.055);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.quick-card:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(13,38,72,.10);border-color:#aebfd5}
+.quick-card.community{border-color:#ff9b50;background:linear-gradient(110deg,#fffaf5,#fff)}
+.quick-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff0e3;font-size:26px}
+.quick-card strong{font-size:18px;letter-spacing:-.3px}
+.quick-card small{font-size:12px;color:#5a6880}
+.quick-card b{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#fff0e3;color:#e86b00}
+.about{background:linear-gradient(110deg,#eaf3ff,#f3f7fd);border-top:1px solid #e1eaf5;padding-top:32px;padding-bottom:32px;min-height:160px}
+.monitor{border-radius:15px;box-shadow:0 8px 22px #0b274b22}
+.monitor b{border-radius:11px;box-shadow:0 6px 15px #ff790044}
+.about h2{font-size:28px;letter-spacing:-.8px}
+.about p{font-size:14px;color:#485a73}
+.footer{background:linear-gradient(105deg,#041329,#092344);padding:19px 0}
+.footer .brand{font-size:24px}
+.footer nav a{font-size:13px;transition:color .15s ease}
+@media(min-width:1000px){
+ .hero{padding-top:27px;padding-bottom:39px}
+ .products{padding-top:36px}
+}
+@media(max-width:800px){
+ .wrap{width:calc(100% - 32px)}
+ .product-head{min-height:66px}
+ .product-name{font-size:22px}
+ .quick-links{width:calc(100% - 32px)}
+ .about{padding:28px 22px}
+}
+@media(max-width:560px){
+ .wrap{width:calc(100% - 24px)}
+ .nav{min-height:58px}
+ .brand{font-size:21px}
+ .brand-bolt{width:32px;height:32px}
+ .nav-links{gap:9px}
+ .nav-links a{font-size:10px}
+ .hero{padding:24px 0 30px}
+ .hero h1{font-size:60px}
+ .hero-bolt{font-size:49px}
+ .tagline{font-size:19px}
+ .hero-copy{font-size:12px;line-height:1.5}
+ .products{padding-top:28px}
+ .products h2{font-size:25px;line-height:1.2}
+ .section-intro{font-size:12px;line-height:1.5}
+ .product{border-radius:13px}
+ .product-head{padding:9px 10px;gap:8px}
+ .product-icon{width:43px;height:43px;border-radius:10px}
+ .product-name{font-size:19px}
+ .version{font-size:10px;padding:5px 8px}
+ .product-summary{padding-left:52px;font-size:11px}
+ .product-content{padding:13px;gap:15px}
+ .quick-links{width:calc(100% - 24px);padding:16px 0 22px;gap:10px}
+ .quick-card{min-height:72px;padding:11px 12px}
+ .quick-card strong{font-size:16px}
+ .quick-card small{font-size:11px}
+ .about{padding:22px 14px;min-height:125px;gap:17px}
+ .monitor{width:88px;height:70px;font-size:28px}
+ .about h2{font-size:19px}
+ .about p{font-size:11px}
+ .footer{padding:13px 0}
+}
