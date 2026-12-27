@@ -40,7 +40,7 @@ L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627
 | Consentement notification | Adresse fournie sans consentement refusée côté Worker |
 | Données privées API | E-mail absent des réponses publiques/admin ; testé |
 | AES-GCM | Chiffrement, déchiffrement, altération et liaison AAD public_id testés |
-| Rotation AES v1/v2 | Migration réelle Preview vérifiée : 1 contact en v2, 0 en v1 après activation ; Cron exécuté |
+| Rotation AES v1/v2 | Migration réelle Preview vérifiée : 2 contacts en v2, 0 en v1 lors du dernier contrôle D1 ; secret v1 conservé pour le retour arrière |
 | Notification Brevo | Échec temporaire remis en file et cinquième échec terminal testés ; réception réelle des notifications de nouvelle question et de réponse vérifiée après migration v2 |
 | Suppression en cascade | Migration SQLite testée pour contacts, réponses et travaux de notification |
 | XSS | Les clients n'utilisent pas innerHTML, outerHTML, insertAdjacentHTML, document.write, eval ou new Function ; garde-fou CI |
@@ -64,7 +64,7 @@ ADMIN_NOTIFICATION_EMAIL est encore une variable runtime en clair dans wrangler.
 Les secrets Preview ne doivent jamais être réutilisés en Production. Le mot de passe/hash administrateur, la clé HMAC, la clé AES-GCM, le secret Turnstile et la clé Brevo doivent être propres à chaque environnement.
 
 ### Élevé — confidentialité et conservation
-Les sujets et réponses publics restent stockés jusqu'à suppression par l'administration. L'adresse e-mail chiffrée reste stockée tant que le sujet existe ; aucune expiration automatique de la table private_contacts n'est actuellement appliquée. Il faut définir une durée de conservation et l'implémenter avant de l'annoncer dans la politique.
+Les sujets et réponses publics restent stockés jusqu'à suppression par l'administration. Les adresses e-mail privées sont supprimées automatiquement après 365 jours sans activité significative sur le sujet. L'activité significative correspond à la création du sujet ou à une réponse de Click&Team ; un changement de statut administratif ne remet pas le délai à zéro. Cette règle est implémentée dans le Worker Preview et sa migration D1 est appliquée. La politique de confidentialité reste à finaliser et à vérifier avant publication.
 
 Le retrait du consentement e-mail et la suppression de l'adresse privée indépendamment de la discussion ne disposent pas encore d'une route publique dédiée. La suppression d'un sujet supprime en cascade les données privées liées.
 
@@ -74,7 +74,7 @@ L'accord de publication publique est désormais obligatoire côté Worker, mais 
 La rotation Preview v1 vers v2 a été exécutée et vérifiée le 27 décembre 2026 :
 - secret Worker Preview EMAIL_ENCRYPTION_KEY_V2 créé ;
 - EMAIL_ENCRYPTION_KEY_VERSION passé à 2 dans wrangler.preview.toml et Worker Preview déployé ;
-- requête D1 Cloudflare Preview : 1 contact en version 2 et aucun contact restant en version 1 ;
+- dernier comptage D1 Cloudflare Preview communiqué : 2 contacts en version 2 et aucun contact restant en version 1 ;
 - notifications réelles de nouvelle question et de réponse reçues après la migration.
 
 Conserver néanmoins le secret v1 dans le Worker Preview pendant la période de validation et de retour arrière ; ne pas le supprimer sur la seule base du comptage D1. La clé Production devra faire l'objet d'une rotation indépendante, sans réutiliser les secrets Preview.
@@ -91,7 +91,7 @@ Le forum Preview dispose d'une Content-Security-Policy-Report-Only qui autorise 
 
 - Les questions et réponses sont publiques immédiatement après validation.
 - L'auteur public est toujours « Visiteur ».
-- Les adresses facultatives sont conservées dans private_contacts et chiffrées avant écriture.
+- Les adresses facultatives sont conservées dans private_contacts et chiffrées avant écriture ; elles sont supprimées après 365 jours sans activité significative sur le sujet.
 - L'API publique et l'administration ne reçoivent qu'un booléen indiquant si une notification est activée.
 - Le texte est rendu via textContent et éléments DOM, pas par injection HTML.
 - L'adresse IP brute n'est pas écrite dans la base par le code applicatif ; une empreinte HMAC sert aux limites de fréquence. Cloudflare/Turnstile traitent néanmoins des signaux techniques selon leurs politiques.
@@ -107,7 +107,8 @@ Le forum Preview dispose d'une Content-Security-Policy-Report-Only qui autorise 
 - Vérification des headers effectivement servis par Cloudflare Pages Preview.
 - Violations CSP dans la console navigateur après déploiement.
 - Test mobile réel et audit d'accessibilité.
-- D1 distante Preview : suppressions en cascade (SQLite CI validée, D1 Cloudflare distante non encore vérifiée).
+- D1 distante Preview : l'application des migrations 0001 et 0002 est confirmée ; la suppression en cascade a été testée en SQLite dans CI, mais reste à vérifier directement sur D1 Cloudflare distante.
+- Exécution locale de `node --test test/*.test.mjs` après synchronisation de la branche : 36 tests réussis, 0 échec ; ce résultat local ne constitue pas un résultat CI.
 - Reprise Brevo en cas d'interruption exactement après acceptation fournisseur et avant l'écriture du statut envoyé.
 - Rotation réelle de clé en Production.
 - Configuration effective de GoatCounter et choix juridique sur les cookies/traceurs.
@@ -133,12 +134,12 @@ Aucune modification de main, du Worker Production ou de la D1 Production n'a ét
 
 ## Mise à jour du 27 décembre 2026 — validation opérationnelle Preview
 
-- La rotation AES-GCM v1 vers v2 est terminée dans la D1 Preview : comptage vérifié à 1 contact en v2 et 0 en v1.
+- La rotation AES-GCM v1 vers v2 est terminée dans la D1 Preview : le dernier comptage communiqué indique 2 contacts en v2 et 0 en v1.
 - Après cette migration, les notifications réelles de nouvelle question et de réponse ont été reçues.
 - La documentation de rotation a été mise à jour ; CI #68 a réussi sur le commit 4602c410cc704cf52f4c272699e1ee0df7ef1e20.
 - Le secret v1 doit rester disponible dans Preview pendant la période de retour arrière.
 - Le déplacement de ADMIN_NOTIFICATION_EMAIL hors de wrangler.preview.toml reste en attente : le secret Worker doit être créé et vérifié avant de retirer la variable versionnée.
-- La politique de confidentialité est toujours un document de travail explicitement marqué non prêt à publier. La durée de conservation des sujets et des adresses e-mail n'est pas encore décidée ni appliquée automatiquement.
+- La politique de confidentialité reste un document de travail non prêt à publier. La règle de conservation des adresses privées est définie et implémentée (365 jours sans activité significative) ; la durée de conservation des sujets et réponses publics, ainsi que les modalités de retrait et d'effacement, restent à formaliser.
 
 
 ## Mise à jour du 27 décembre 2026 — rétention des adresses e-mail privées
