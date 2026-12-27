@@ -443,3 +443,34 @@ main{width:100%;min-width:0}
 .monitor .bolt-badge:before{width:48%;height:68%}
 @media(min-width:1000px){.hero-bolt{font-size:76px}}
 @media(max-width:560px){.hero-bolt{font-size:49px}}
+
+
+/* Barre de raccourcis : reste dans le flux, collée au bas de la fenêtre,
+   mais s'arrête proprement avant la bannière bleue À propos. */
+.quick-links{
+  position:sticky !important;
+  left:auto !important;
+  bottom:0 !important;
+  transform:none !important;
+  z-index:30;
+  align-self:stretch;
+  width:100% !important;
+  max-width:none !important;
+  margin:0;
+  padding:12px max(28px,calc((100% - 1240px)/2));
+  background:rgba(247,250,255,.94);
+  border:0;
+  border-top:1px solid rgba(179,203,233,.8);
+  border-radius:0;
+  box-shadow:0 -8px 24px rgba(4,23,49,.10);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.about{position:relative;z-index:31}
+body{padding-bottom:0 !important}
+@media(max-width:800px){
+ .quick-links{padding:10px 16px}
+}
+@media(max-width:560px){
+ .quick-links{grid-template-columns:1fr 1fr;padding:8px 10px}
+}
