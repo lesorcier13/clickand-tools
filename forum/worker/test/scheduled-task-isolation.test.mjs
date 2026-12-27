@@ -42,6 +42,9 @@ async function runScheduled(env) {
 function envFor(DB, version = "1") {
   return {
     DB,
+    BREVO_API_KEY: "test-api-key",
+    ADMIN_NOTIFICATION_EMAIL: "admin@example.test",
+    FROM_EMAIL: "sender@example.test",
     EMAIL_ENCRYPTION_KEY_VERSION: version,
     EMAIL_ENCRYPTION_KEY: "a".repeat(64),
     EMAIL_ENCRYPTION_KEY_V2: "b".repeat(64)
