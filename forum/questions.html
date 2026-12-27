@@ -44,51 +44,19 @@
       <section class="board-card" aria-labelledby="topicsHeading">
         <div class="board-card-head">
           <div><span class="small-kicker" data-i18n="topicsKicker">COMMUNAUTÉ</span><h2 id="topicsHeading" data-i18n="topicsTitle">Discussions publiques</h2></div>
-          <span class="topic-count">03</span>
+          <span class="topic-count">00</span>
         </div>
-        <div class="topic-list" id="publicTopicList">
-          <button class="topic-option" type="button" data-topic="pdf" aria-pressed="true">
-            <span class="topic-option-title" data-i18n="sampleTopic1">Installation de Click&PDF</span>
-            <span class="topic-option-meta"><span>Visiteur</span><span data-i18n="todayTime">Aujourd'hui · 09:42</span></span>
-            <span class="topic-tool">Click&PDF</span>
-          </button>
-          <button class="topic-option" type="button" data-topic="search" aria-pressed="false">
-            <span class="topic-option-title" data-i18n="sampleTopic2">Recherche dans les présentations</span>
-            <span class="topic-option-meta"><span>Visiteur</span><span data-i18n="yesterdayTime">Hier · 16:18</span></span>
-            <span class="topic-tool">Click&Search Pro</span>
-          </button>
-          <button class="topic-option" type="button" data-topic="replace" aria-pressed="false">
-            <span class="topic-option-title" data-i18n="sampleTopic3">Remplacer un attribut sur plusieurs plans</span>
-            <span class="topic-option-meta"><span>Visiteur</span><span data-i18n="olderTime">24 déc. · 11:06</span></span>
-            <span class="topic-tool">Click&Replace</span>
-          </button>
-        </div>
+        <div class="topic-list" id="publicTopicList"><p class="answer-empty">Chargement des discussions…</p></div>
       </section>
 
       <section class="board-card thread-card" aria-labelledby="threadTitle">
         <div class="thread-title-area">
           <span class="small-kicker" data-i18n="threadKicker">SUJET PUBLIC</span>
-          <span class="thread-status" id="threadStatus" data-i18n="answeredStatus">RÉPONSE PUBLIÉE</span>
-          <h2 id="threadTitle">Installation de Click&PDF</h2>
-          <div class="thread-meta"><span id="threadTool">Outil concerné : Click&PDF</span><span>•</span><span id="threadDate">26 décembre 2026 · 09:42</span></div>
+          <span class="thread-status" id="threadStatus" hidden></span>
+          <h2 id="threadTitle">Sélectionnez une discussion</h2>
+          <div class="thread-meta"><span id="threadTool"></span><span id="threadDate"></span></div>
         </div>
-        <div class="thread-body">
-          <article class="message-card">
-            <div class="message-author">
-              <span class="avatar" aria-hidden="true">V</span>
-              <span><strong>Visiteur</strong><small data-i18n="questionAuthor">Question publique</small></span>
-            </div>
-            <p id="threadQuestion">Bonjour, est-il possible d’utiliser un gabarit différent selon le dossier de dessins ?</p>
-          </article>
-          <article class="answer-card" id="threadAnswer">
-            <div class="message-author">
-              <span class="avatar" aria-hidden="true">C&</span>
-              <span><strong>Click&Team</strong><small data-i18n="officialReply">Réponse officielle</small></span>
-            </div>
-            <p id="threadReply">Merci pour votre question. Cette réponse d'exemple illustre la manière dont une réponse sera rattachée au sujet public.</p>
-          </article>
-          <div class="answer-empty" id="threadAwaiting" hidden data-i18n="awaitingReply">Click&Team n'a pas encore publié de réponse. La réponse apparaîtra ici dans cette discussion.</div>
-        </div>
+        <div class="thread-body"><div class="answer-empty">Les discussions publiées apparaîtront ici.</div></div>
       </section>
 
       <section class="board-card ask-card" aria-labelledby="askHeading">
