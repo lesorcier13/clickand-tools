@@ -143,6 +143,22 @@ test("repeated administrator login attempts are rate limited", async () => {
   assert.equal(DB.session, null);
 });
 
+
+test("a password shorter than the administrator minimum is rejected by the Worker", async () => {
+  const DB = makeDb();
+  const response = await worker.fetch(req("/admin/session", "POST", {
+    password: "TooShort123!"
+  }), {
+    DB,
+    CORS_ORIGIN: origin,
+    RATE_LIMIT_SECRET: "f".repeat(64),
+    ADMIN_PASSWORD_HASH: makePasswordHash(password)
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "invalid_credentials" });
+  assert.equal(DB.session, null);
+});
+
 test("wrong admin password never creates a session", async () => {
   const DB = makeDb();
   const env = {
