@@ -18,7 +18,7 @@ Le socle technique est cohérent pour une prévisualisation contrôlée :
 - bouton de publication grisé/désactivé par défaut, activé seulement après validation des champs et consentements requis ;
 - journaux persistants Worker désactivés dans la configuration Preview.
 
-L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627b4f620a0 a validé 34 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
+L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627b4f620a0 a validé 34 tests automatisés, tous réussis, ainsi qu'un test SQLite de migration D1/suppressions en cascade. L'exécution GitHub Actions n°66 sur le commit 566d647ee7b804ac20433764865fd3e398fa23c8 s'est également terminée avec succès. Ces tests sont unitaires/intégration simulée et ne remplacent pas une revue D1 Cloudflare réelle, un test navigateur ou un test d'intrusion.
 
 ## 2. Contrôles vérifiés
 
@@ -27,7 +27,8 @@ L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627
 | CORS exact | Testé ; origines non autorisées refusées |
 | Mutations sans origine approuvée | Refusées |
 | Route admin sans Bearer | HTTP 401 testé |
-| Mot de passe inférieur à 14 caractères | Refusé côté Worker, même sans JavaScript ; testé |\n| Mauvais mot de passe | Refusé, aucune session créée |
+| Mot de passe inférieur à 14 caractères | Refusé côté Worker, même sans JavaScript ; testé |
+| Mauvais mot de passe | Refusé, aucune session créée |
 | Session | Jeton aléatoire ; seul SHA-256 stocké en D1 |
 | Révocation à la déconnexion | Testée |
 | Session expirée | Refusée en test |
@@ -39,8 +40,8 @@ L'exécution GitHub Actions n°63 sur le commit c20e2d279e109af5a4cad4b8eca3a627
 | Consentement notification | Adresse fournie sans consentement refusée côté Worker |
 | Données privées API | E-mail absent des réponses publiques/admin ; testé |
 | AES-GCM | Chiffrement, déchiffrement, altération et liaison AAD public_id testés |
-| Rotation AES v1/v2 | Code et tests de rotation progressive présents |
-| Notification Brevo | Échec temporaire remis en file et cinquième échec terminal testés |
+| Rotation AES v1/v2 | Migration réelle Preview vérifiée : 1 contact en v2, 0 en v1 après activation ; Cron exécuté |
+| Notification Brevo | Échec temporaire remis en file et cinquième échec terminal testés ; réception réelle des notifications de nouvelle question et de réponse vérifiée après migration v2 |
 | Suppression en cascade | Migration SQLite testée pour contacts, réponses et travaux de notification |
 | XSS | Les clients n'utilisent pas innerHTML, outerHTML, insertAdjacentHTML, document.write, eval ou new Function ; garde-fou CI |
 | En-têtes HTTP | En-têtes de sécurité et CSP report-only configurés pour Preview ; vérification navigateur encore requise |
@@ -70,9 +71,13 @@ Le retrait du consentement e-mail et la suppression de l'adresse privée indépe
 L'accord de publication publique est désormais obligatoire côté Worker, mais son horodatage et la version exacte du texte accepté ne sont pas stockés séparément. Évaluer une migration D1 de preuve de consentement si le fondement juridique choisi l'exige.
 
 ### Moyen — rotation des clés
-Le code prend en charge les versions v1/v2 et le Cron ré-encrypte jusqu'à dix contacts par exécution. Le Preview est encore en version 1 : le secret EMAIL_ENCRYPTION_KEY_V2 n'a pas été créé et la variable active n'a pas été passée à 2. La rotation n'est donc pas encore exécutée.
+La rotation Preview v1 vers v2 a été exécutée et vérifiée le 27 décembre 2026 :
+- secret Worker Preview EMAIL_ENCRYPTION_KEY_V2 créé ;
+- EMAIL_ENCRYPTION_KEY_VERSION passé à 2 dans wrangler.preview.toml et Worker Preview déployé ;
+- requête D1 Cloudflare Preview : 1 contact en version 2 et aucun contact restant en version 1 ;
+- notifications réelles de nouvelle question et de réponse reçues après la migration.
 
-Conserver la v1 jusqu'à ce qu'une requête D1 confirme qu'aucun contact ne l'utilise plus. La clé Production devra faire l'objet d'une rotation indépendante.
+Conserver néanmoins le secret v1 dans le Worker Preview pendant la période de validation et de retour arrière ; ne pas le supprimer sur la seule base du comptage D1. La clé Production devra faire l'objet d'une rotation indépendante, sans réutiliser les secrets Preview.
 
 ### Moyen — notification au moins une fois
 Le traitement est de type at-least-once. Si Brevo accepte un message mais que le Worker s'arrête avant l'enregistrement de l'état sent dans D1, la reprise peut produire un doublon. Les erreurs temporaires sont retentées jusqu'à cinq fois ; la cinquième tentative devient failed. Les échecs sont purgés après 90 jours.
@@ -104,9 +109,9 @@ Le forum Preview dispose d'une Content-Security-Policy-Report-Only qui autorise 
 - Test mobile réel et audit d'accessibilité.
 - D1 distante Preview : suppressions en cascade (SQLite CI validée, D1 Cloudflare distante non encore vérifiée).
 - Reprise Brevo en cas d'interruption exactement après acceptation fournisseur et avant l'écriture du statut envoyé.
-- Rotation réelle de clé en Preview puis Production.
+- Rotation réelle de clé en Production.
 - Configuration effective de GoatCounter et choix juridique sur les cookies/traceurs.
-- Vérification en direct du déploiement Pages/Worker Preview : non confirmée par le contrôle GitHub seul.
+- Vérification en direct du déploiement Pages/Worker Preview : déploiement Worker Preview confirmé par la console Cloudflare ; le déploiement Pages reste à vérifier.
 
 ## 6. Dépôt public et recherche de secrets
 
@@ -117,11 +122,10 @@ Le dépôt GitHub est public. Des recherches ciblées sur des noms/empreintes de
 **Pas de feu vert pour l'instant.** Les tests de code sont bons, mais il reste :
 1. la décision de renforcement de l'authentification administrateur ;
 2. le secret ADMIN_NOTIFICATION_EMAIL ;
-3. l'exécution et vérification de la rotation v2 ;
-4. l'achèvement des mentions légales et de la politique ;
-5. les durées, preuves et procédures de retrait/effacement ;
-6. la vérification des ressources réelles Cloudflare et Brevo Production ;
-7. les tests navigateur/mobile/accessibilité ;
-8. la revue sélective de chaque fichier destiné au site principal.
+3. l'achèvement des mentions légales et de la politique ;
+4. les durées, preuves et procédures de retrait/effacement ;
+5. la vérification des ressources réelles Cloudflare et Brevo Production ;
+6. les tests navigateur/mobile/accessibilité ;
+7. la revue sélective de chaque fichier destiné au site principal.
 
 Aucune modification de main, du Worker Production ou de la D1 Production n'a été effectuée dans cette revue.
