@@ -402,3 +402,44 @@ body{padding-bottom:118px}
  .footer nav a{font-size:9px}
  body{padding-bottom:82px}
 }
+
+/* Correctif largeur écran : le site occupe toute la fenêtre, même à zoom navigateur réduit */
+html,body{width:100%;max-width:none;min-width:320px}
+body{margin:0 auto;min-height:100vh;min-height:100svh}
+.site-header{width:calc(100% - 20px)}
+main{width:100%;min-width:0}
+.products{width:min(1240px,calc(100% - 64px))}
+.quick-links{width:100%;max-width:none}
+.footer{width:calc(100% - 20px)}
+@media(max-width:800px){
+ .site-header{width:calc(100% - 12px)}
+ .footer{width:calc(100% - 12px)}
+}
+@media(max-width:560px){
+ .site-header{width:calc(100% - 8px)}
+ .footer{width:calc(100% - 8px)}
+}
+/* Éclairs géométriques nets, dessinés en CSS plutôt qu'avec le caractère ϟ */
+.brand-bolt,.monitor .bolt-badge{
+ position:relative;display:grid;place-items:center;
+ color:transparent;font-size:0;isolation:isolate;
+ background:linear-gradient(145deg,#ffad35 0%,#ff7900 52%,#ef5d00 100%);
+}
+.brand-bolt:before,.monitor .bolt-badge:before{
+ content:"";display:block;width:55%;height:72%;
+ background:linear-gradient(180deg,#fff 0%,#fff5e9 100%);
+ clip-path:polygon(58% 0,18% 53%,45% 53%,31% 100%,84% 38%,57% 38%,76% 0);
+ filter:drop-shadow(0 1px 2px rgba(100,35,0,.25));
+}
+.hero-bolt{
+ display:inline-block;width:.72em;height:1.02em;position:relative;
+ color:transparent;font-size:68px;line-height:1;
+ background:linear-gradient(145deg,#ffc15c 0%,#ff8a00 40%,#f45c00 100%);
+ clip-path:polygon(58% 0,18% 53%,45% 53%,31% 100%,84% 38%,57% 38%,76% 0);
+ filter:drop-shadow(0 0 10px #ff790088) drop-shadow(0 5px 8px #0005);
+}
+.mini-bolt{display:inline-block;width:10px;height:15px;font-size:0;vertical-align:middle;background:linear-gradient(145deg,#ffc15c,#ff7900);clip-path:polygon(58% 0,18% 53%,45% 53%,31% 100%,84% 38%,57% 38%,76% 0)}
+.monitor .bolt-badge{width:58px;height:58px;border-radius:13px;position:absolute;right:-18px;bottom:-18px;box-shadow:0 7px 18px #ff790055}
+.monitor .bolt-badge:before{width:48%;height:68%}
+@media(min-width:1000px){.hero-bolt{font-size:76px}}
+@media(max-width:560px){.hero-bolt{font-size:49px}}
