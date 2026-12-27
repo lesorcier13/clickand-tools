@@ -155,6 +155,31 @@
       button.setAttribute("aria-pressed",String(button.dataset.topic===publicId));
     });
   }
+  function handleTopicsLoadFailure() {
+    const list = document.getElementById("publicTopicList");
+    if (list) {
+      const empty = document.createElement("p");
+      empty.className = "answer-empty";
+      empty.textContent = msg("loadError");
+      list.replaceChildren(empty);
+    }
+    const topicCount = document.querySelector(".topic-count");
+    if (topicCount) topicCount.textContent = "—";
+    const count = document.querySelector('[data-i18n="publicCount"]');
+    if (count) count.textContent = lang() === "en" ? "Discussions unavailable" : "Discussions indisponibles";
+    const chip = document.querySelector('[data-i18n="publicDemoChip"]');
+    if (chip) chip.textContent = lang() === "en" ? "UNAVAILABLE" : "INDISPONIBLE";
+    const title = document.getElementById("threadTitle");
+    if (title) title.textContent = msg("loadError");
+    const body = document.querySelector(".thread-body");
+    if (body) {
+      const empty = document.createElement("p");
+      empty.className = "answer-empty";
+      empty.textContent = msg("loadError");
+      body.replaceChildren(empty);
+    }
+    if (formSubmit) formSubmit.disabled = true;
+  }
   async function loadTopics() {
     const data = await getJson("/topics");
     const items = data.topics || [];
@@ -354,8 +379,8 @@
   // Re-render API-backed list statuses after the language switcher updates the document language.
   document.querySelectorAll("[data-lang]").forEach(button => {
     button.addEventListener("click", () => {
-      window.setTimeout(() => loadTopics().catch(() => showNotice(msg("loadError"))), 0);
+      window.setTimeout(() => loadTopics().catch(() => { handleTopicsLoadFailure(); showNotice(msg("loadError")); }), 0);
     });
   });
-  loadTopics().catch(()=>showNotice(msg("loadError")));
+  loadTopics().catch(()=>{ handleTopicsLoadFailure(); showNotice(msg("loadError")); });
 })();
